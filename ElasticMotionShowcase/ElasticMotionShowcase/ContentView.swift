@@ -398,7 +398,7 @@ struct ContentView: View {
 
                     HStack(spacing: 12) {
                         Button {
-                            showToast("むにゅっと保存しました ✨")
+                            showToast("むにゅっと保存しました")
                         } label: {
                             Label("トースト発動", systemImage: "sparkles")
                                 .font(.subheadline.weight(.semibold))
