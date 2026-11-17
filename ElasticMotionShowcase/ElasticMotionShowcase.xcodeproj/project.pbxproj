@@ -1,0 +1,321 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0000000000000000000000C9 /* ElasticMotionShowcaseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000065 /* ElasticMotionShowcaseApp.swift */; };
+		0000000000000000000000CA /* ElasticMotionTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000066 /* ElasticMotionTokens.swift */; };
+		0000000000000000000000CB /* ElasticArchSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000067 /* ElasticArchSheet.swift */; };
+		0000000000000000000000CC /* CuteElasticComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000068 /* CuteElasticComponents.swift */; };
+		0000000000000000000000CD /* RealtimeDetectionComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000069 /* RealtimeDetectionComposer.swift */; };
+		0000000000000000000000CE /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006A /* ContentView.swift */; };
+		0000000000000000000000CF /* ElasticMotionShowcaseUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006B /* ElasticMotionShowcaseUITests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		000000000000000000000322 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0000000000000000000002BD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0000000000000000000001F5;
+			remoteInfo = ElasticMotionShowcase;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		00000000000000000000012D /* ElasticMotionShowcase.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ElasticMotionShowcase.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		00000000000000000000012E /* ElasticMotionShowcaseUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ElasticMotionShowcaseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000065 /* ElasticMotionShowcaseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElasticMotionShowcaseApp.swift; sourceTree = "<group>"; };
+		000000000000000000000066 /* ElasticMotionTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElasticMotionTokens.swift; sourceTree = "<group>"; };
+		000000000000000000000067 /* ElasticArchSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElasticArchSheet.swift; sourceTree = "<group>"; };
+		000000000000000000000068 /* CuteElasticComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuteElasticComponents.swift; sourceTree = "<group>"; };
+		000000000000000000000069 /* RealtimeDetectionComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeDetectionComposer.swift; sourceTree = "<group>"; };
+		00000000000000000000006A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		00000000000000000000006B /* ElasticMotionShowcaseUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElasticMotionShowcaseUITests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		00000000000000000000025A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000025D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000000000000000000191 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000192 /* ElasticMotionShowcase */,
+				000000000000000000000193 /* ElasticMotionShowcaseUITests */,
+				000000000000000000000194 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000192 /* ElasticMotionShowcase */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000065 /* ElasticMotionShowcaseApp.swift */,
+				000000000000000000000066 /* ElasticMotionTokens.swift */,
+				000000000000000000000067 /* ElasticArchSheet.swift */,
+				000000000000000000000068 /* CuteElasticComponents.swift */,
+				000000000000000000000069 /* RealtimeDetectionComposer.swift */,
+				00000000000000000000006A /* ContentView.swift */,
+			);
+			path = ElasticMotionShowcase;
+			sourceTree = "<group>";
+		};
+		000000000000000000000193 /* ElasticMotionShowcaseUITests */ = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000006B /* ElasticMotionShowcaseUITests.swift */,
+			);
+			path = ElasticMotionShowcaseUITests;
+			sourceTree = "<group>";
+		};
+		000000000000000000000194 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000012D /* ElasticMotionShowcase.app */,
+				00000000000000000000012E /* ElasticMotionShowcaseUITests.xctest */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0000000000000000000001F5 /* ElasticMotionShowcase */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000000002BF /* Build configuration list for PBXNativeTarget "ElasticMotionShowcase" */;
+			buildPhases = (
+				000000000000000000000259 /* Sources */,
+				00000000000000000000025A /* Frameworks */,
+				00000000000000000000025B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ElasticMotionShowcase;
+			productName = ElasticMotionShowcase;
+			productReference = 00000000000000000000012D /* ElasticMotionShowcase.app */;
+			productType = "com.apple.product-type.application";
+		};
+		0000000000000000000001F6 /* ElasticMotionShowcaseUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000000002C0 /* Build configuration list for PBXNativeTarget "ElasticMotionShowcaseUITests" */;
+			buildPhases = (
+				00000000000000000000025C /* Sources */,
+				00000000000000000000025D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000000000321 /* PBXTargetDependency */,
+			);
+			name = ElasticMotionShowcaseUITests;
+			productName = ElasticMotionShowcaseUITests;
+			productReference = 00000000000000000000012E /* ElasticMotionShowcaseUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0000000000000000000002BD /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					0000000000000000000001F5 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					0000000000000000000001F6 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 0000000000000000000001F5;
+					};
+				};
+			};
+			buildConfigurationList = 0000000000000000000002BE /* Build configuration list for PBXProject "ElasticMotionShowcase" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ja;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ja,
+				en,
+				Base,
+			);
+			mainGroup = 000000000000000000000191;
+			productRefGroup = 000000000000000000000194 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0000000000000000000001F5 /* ElasticMotionShowcase */,
+				0000000000000000000001F6 /* ElasticMotionShowcaseUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		00000000000000000000025B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000000000000259 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0000000000000000000000C9 /* ElasticMotionShowcaseApp.swift in Sources */,
+				0000000000000000000000CA /* ElasticMotionTokens.swift in Sources */,
+				0000000000000000000000CB /* ElasticArchSheet.swift in Sources */,
+				0000000000000000000000CC /* CuteElasticComponents.swift in Sources */,
+				0000000000000000000000CD /* RealtimeDetectionComposer.swift in Sources */,
+				0000000000000000000000CE /* ContentView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000025C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0000000000000000000000CF /* ElasticMotionShowcaseUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		000000000000000000000321 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0000000000000000000001F5 /* ElasticMotionShowcase */;
+			targetProxy = 000000000000000000000322 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0000000000000000000002C7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		0000000000000000000002C8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		0000000000000000000002D1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait";
+				PRODUCT_BUNDLE_IDENTIFIER = com.elasticmotion.ElasticMotionShowcase;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Debug;
+		};
+		0000000000000000000002D2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait";
+				PRODUCT_BUNDLE_IDENTIFIER = com.elasticmotion.ElasticMotionShowcase;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Release;
+		};
+		0000000000000000000002DB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.elasticmotion.ElasticMotionShowcaseUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1";
+				TEST_TARGET_NAME = ElasticMotionShowcase;
+			};
+			name = Debug;
+		};
+		0000000000000000000002DC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.elasticmotion.ElasticMotionShowcaseUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1";
+				TEST_TARGET_NAME = ElasticMotionShowcase;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0000000000000000000002BE /* Build configuration list for PBXProject "ElasticMotionShowcase" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000000002C7 /* Debug */,
+				0000000000000000000002C8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0000000000000000000002BF /* Build configuration list for PBXNativeTarget "ElasticMotionShowcase" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000000002D1 /* Debug */,
+				0000000000000000000002D2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0000000000000000000002C0 /* Build configuration list for PBXNativeTarget "ElasticMotionShowcaseUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000000002DB /* Debug */,
+				0000000000000000000002DC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 0000000000000000000002BD /* Project object */;
+}
