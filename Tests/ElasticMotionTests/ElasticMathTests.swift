@@ -118,9 +118,9 @@ struct ElasticMathTests {
             ElasticMath.quadBezierPoint(t: .nan, p0: p0, control: control, p1: p1),
             ElasticMath.quadBezierPoint(t: .infinity, p0: p0, control: control, p1: p1),
             ElasticMath.quadBezierPoint(t: -.infinity, p0: p0, control: control, p1: p1),
-            ElasticMath.quadBezierPoint(t: 0.5, p0: CGPoint(x: .nan, y: 20), control: control, p1: p1),
-            ElasticMath.quadBezierPoint(t: 0.5, p0: p0, control: CGPoint(x: 40, y: .infinity), p1: p1),
-            ElasticMath.quadBezierPoint(t: 0.5, p0: p0, control: control, p1: CGPoint(x: -.infinity, y: .nan))
+            ElasticMath.quadBezierPoint(t: 0.5, p0: CGPoint(x: CGFloat.nan, y: 20), control: control, p1: p1),
+            ElasticMath.quadBezierPoint(t: 0.5, p0: p0, control: CGPoint(x: 40, y: CGFloat.infinity), p1: p1),
+            ElasticMath.quadBezierPoint(t: 0.5, p0: p0, control: control, p1: CGPoint(x: -CGFloat.infinity, y: CGFloat.nan))
         ]
 
         for point in results {
@@ -137,11 +137,11 @@ struct ElasticMathTests {
             .null,
             .infinite,
             .zero,
-            CGRect(x: .nan, y: 10, width: 50, height: 20),
-            CGRect(x: 10, y: .nan, width: 50, height: 20),
-            CGRect(x: 10, y: 10, width: .nan, height: 20),
-            CGRect(x: 10, y: 10, width: 50, height: .nan),
-            CGRect(x: .infinity, y: 10, width: 50, height: 20),
+            CGRect(x: CGFloat.nan, y: 10, width: 50, height: 20),
+            CGRect(x: 10, y: CGFloat.nan, width: 50, height: 20),
+            CGRect(x: 10, y: 10, width: CGFloat.nan, height: 20),
+            CGRect(x: 10, y: 10, width: 50, height: CGFloat.nan),
+            CGRect(x: CGFloat.infinity, y: 10, width: 50, height: 20),
             CGRect(x: 10, y: 10, width: 0, height: 20),
             CGRect(x: 10, y: 10, width: 50, height: 0),
             CGRect(x: 10, y: 10, width: -20, height: 20)
@@ -166,11 +166,11 @@ struct ElasticMathTests {
     func rejectsInvalidPoints() {
         let invalidPoints: [CGPoint] = [
             .zero,
-            CGPoint(x: .nan, y: 20),
-            CGPoint(x: 20, y: .nan),
-            CGPoint(x: .nan, y: .nan),
-            CGPoint(x: .infinity, y: 20),
-            CGPoint(x: 20, y: -.infinity)
+            CGPoint(x: CGFloat.nan, y: 20),
+            CGPoint(x: 20, y: CGFloat.nan),
+            CGPoint(x: CGFloat.nan, y: CGFloat.nan),
+            CGPoint(x: CGFloat.infinity, y: 20),
+            CGPoint(x: 20, y: -CGFloat.infinity)
         ]
 
         for point in invalidPoints {

@@ -1,7 +1,7 @@
 import ElasticMotionCore
 import SwiftUI
 
-public struct DetectionFlightLayer: View, @MainActor Animatable {
+public struct DetectionFlightLayer: View, Animatable {
     public var phase: DetectionPhase
     public var tokenRect: CGRect
     public var targetPoint: CGPoint
@@ -31,17 +31,21 @@ public struct DetectionFlightLayer: View, @MainActor Animatable {
         self.accentColor = accentColor
     }
 
-    public var animatableData: AnimatablePair<CGFloat, AnimatablePair<CGFloat, CGFloat>> {
+    nonisolated public var animatableData: AnimatablePair<CGFloat, AnimatablePair<CGFloat, CGFloat>> {
         get {
-            AnimatablePair(
-                underlineTrimStart,
-                AnimatablePair(underlineTrimEnd, flightProgress)
-            )
+            MainActor.assumeIsolated {
+                AnimatablePair(
+                    underlineTrimStart,
+                    AnimatablePair(underlineTrimEnd, flightProgress)
+                )
+            }
         }
         set {
-            underlineTrimStart = newValue.first
-            underlineTrimEnd = newValue.second.first
-            flightProgress = newValue.second.second
+            MainActor.assumeIsolated {
+                underlineTrimStart = newValue.first
+                underlineTrimEnd = newValue.second.first
+                flightProgress = newValue.second.second
+            }
         }
     }
 

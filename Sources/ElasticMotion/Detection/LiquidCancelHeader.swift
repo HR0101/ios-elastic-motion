@@ -529,14 +529,14 @@ public struct LiquidMetaballCancelHeader: View {
 
 /// Animatable Canvas metaball backdrop with bleed padding to prevent edge clipping
 /// during low-damping spring overshoots and Gaussian blur filtering.
-private struct LiquidMetaballBackdrop: View, @MainActor Animatable {
+private struct LiquidMetaballBackdrop: View, Animatable {
     var progress: CGFloat
     var fillColor: Color
     var bleed: CGFloat = 32
 
-    var animatableData: CGFloat {
-        get { progress }
-        set { progress = newValue }
+    nonisolated var animatableData: CGFloat {
+        get { MainActor.assumeIsolated { progress } }
+        set { MainActor.assumeIsolated { progress = newValue } }
     }
 
     var body: some View {
