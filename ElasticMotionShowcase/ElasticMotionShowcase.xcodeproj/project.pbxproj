@@ -8,12 +8,13 @@
 
 /* Begin PBXBuildFile section */
 		0000000000000000000000C9 /* ElasticMotionShowcaseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000065 /* ElasticMotionShowcaseApp.swift */; };
-		0000000000000000000000CA /* ElasticMotionTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000066 /* ElasticMotionTokens.swift */; };
-		0000000000000000000000CB /* ElasticArchSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000067 /* ElasticArchSheet.swift */; };
-		0000000000000000000000CC /* CuteElasticComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000068 /* CuteElasticComponents.swift */; };
-		0000000000000000000000CD /* RealtimeDetectionComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000069 /* RealtimeDetectionComposer.swift */; };
+		0000000000000000000000CA /* ShowcaseModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000066 /* ShowcaseModels.swift */; };
+		0000000000000000000000CB /* HomeTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000067 /* HomeTabView.swift */; };
+		0000000000000000000000CC /* ElasticLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000068 /* ElasticLabView.swift */; };
+		0000000000000000000000CD /* MemoComposerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000069 /* MemoComposerView.swift */; };
 		0000000000000000000000CE /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006A /* ContentView.swift */; };
 		0000000000000000000000CF /* ElasticMotionShowcaseUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006B /* ElasticMotionShowcaseUITests.swift */; };
+		0000000000000000000000D0 /* ElasticMotion in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000402 /* ElasticMotion */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -30,10 +31,10 @@
 		00000000000000000000012D /* ElasticMotionShowcase.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ElasticMotionShowcase.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		00000000000000000000012E /* ElasticMotionShowcaseUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ElasticMotionShowcaseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000065 /* ElasticMotionShowcaseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElasticMotionShowcaseApp.swift; sourceTree = "<group>"; };
-		000000000000000000000066 /* ElasticMotionTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElasticMotionTokens.swift; sourceTree = "<group>"; };
-		000000000000000000000067 /* ElasticArchSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElasticArchSheet.swift; sourceTree = "<group>"; };
-		000000000000000000000068 /* CuteElasticComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuteElasticComponents.swift; sourceTree = "<group>"; };
-		000000000000000000000069 /* RealtimeDetectionComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeDetectionComposer.swift; sourceTree = "<group>"; };
+		000000000000000000000066 /* ShowcaseModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowcaseModels.swift; sourceTree = "<group>"; };
+		000000000000000000000067 /* HomeTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTabView.swift; sourceTree = "<group>"; };
+		000000000000000000000068 /* ElasticLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElasticLabView.swift; sourceTree = "<group>"; };
+		000000000000000000000069 /* MemoComposerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoComposerView.swift; sourceTree = "<group>"; };
 		00000000000000000000006A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		00000000000000000000006B /* ElasticMotionShowcaseUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElasticMotionShowcaseUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -43,6 +44,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0000000000000000000000D0 /* ElasticMotion in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -69,10 +71,10 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000065 /* ElasticMotionShowcaseApp.swift */,
-				000000000000000000000066 /* ElasticMotionTokens.swift */,
-				000000000000000000000067 /* ElasticArchSheet.swift */,
-				000000000000000000000068 /* CuteElasticComponents.swift */,
-				000000000000000000000069 /* RealtimeDetectionComposer.swift */,
+				000000000000000000000066 /* ShowcaseModels.swift */,
+				000000000000000000000067 /* HomeTabView.swift */,
+				000000000000000000000068 /* ElasticLabView.swift */,
+				000000000000000000000069 /* MemoComposerView.swift */,
 				00000000000000000000006A /* ContentView.swift */,
 			);
 			path = ElasticMotionShowcase;
@@ -110,6 +112,9 @@
 			dependencies = (
 			);
 			name = ElasticMotionShowcase;
+			packageProductDependencies = (
+				000000000000000000000402 /* ElasticMotion */,
+			);
 			productName = ElasticMotionShowcase;
 			productReference = 00000000000000000000012D /* ElasticMotionShowcase.app */;
 			productType = "com.apple.product-type.application";
@@ -160,6 +165,9 @@
 				Base,
 			);
 			mainGroup = 000000000000000000000191;
+			packageReferences = (
+				000000000000000000000401 /* XCLocalSwiftPackageReference ".." */,
+			);
 			productRefGroup = 000000000000000000000194 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -186,10 +194,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				0000000000000000000000C9 /* ElasticMotionShowcaseApp.swift in Sources */,
-				0000000000000000000000CA /* ElasticMotionTokens.swift in Sources */,
-				0000000000000000000000CB /* ElasticArchSheet.swift in Sources */,
-				0000000000000000000000CC /* CuteElasticComponents.swift in Sources */,
-				0000000000000000000000CD /* RealtimeDetectionComposer.swift in Sources */,
+				0000000000000000000000CA /* ShowcaseModels.swift in Sources */,
+				0000000000000000000000CB /* HomeTabView.swift in Sources */,
+				0000000000000000000000CC /* ElasticLabView.swift in Sources */,
+				0000000000000000000000CD /* MemoComposerView.swift in Sources */,
 				0000000000000000000000CE /* ContentView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -316,6 +324,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		000000000000000000000401 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		000000000000000000000402 /* ElasticMotion */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000401 /* XCLocalSwiftPackageReference ".." */;
+			productName = ElasticMotion;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 0000000000000000000002BD /* Project object */;
 }

@@ -1,71 +1,140 @@
-# ios-elastic-motion
+English | [日本語](README.ja.md)
 
-有機的で心地よい弾力（Asymmetric Elastic Springs）、因果の繋がるリアルタイム文字判定アニメーション、iOS 26+ Liquid Glass / iOS 17+ Canvas メタボールによるリキッドキャンセルUIをまとめた **iOS 向け UI モーションスキル & SwiftUI ショーケース集** です。
+# ElasticMotion
 
----
+**Tactile, physics-driven elastic and liquid motion components for iOS.**
 
-## Included Motion Patterns (全9パターン)
+- **Swift**: 6.0+ (Strict Concurrency)
+- **iOS**: 17.0+ (Enhanced iOS 26+ Liquid Glass, Canvas Metaball fallback on iOS 17-25)
+- **Package Manager**: Swift Package Manager ([Package.swift](Package.swift))
+- **License**: MIT ([LICENSE](LICENSE))
 
-1. **弾性アーチ変形モーダルシート (`ElasticArchSheetShape`)**
-   背面スクロールビューを `1.0x` 維持＋20%減光し、シート上端が凸アーチ（`+40〜62pt` 相当）→ 凹サグへ減衰振動しながら着地。
-2. **送信ボタン活性遷移＆発射ポップ**
-   1文字目入力で非活性→活性へ `160ms` カラー補間。送信時は矢印が上方へポップ消滅し、新規カードが弾性挿入。
-3. **リアルタイムテキスト判定 → 放物線オーブ飛翔 → ピル展開 (`DetectionFlightLayer`)**
-   入力停止デバウンス（`550ms`）後、日時トークン（例: `16時`）直下に下線を描画 → 右端オーブへ凝縮 → 低めホップの2次ベジェ曲線でツールバーのベルへ着弾 → 濃紫リマインダーピルへ展開。
-4. **リキッドキャンセルUI (`LiquidGlassCancelHeader` / `LiquidMetaballCancelHeader`)**
-   `×` の90°回転（`+` 通過）に連動し、「捨てる」「下書きに保存」の2カプセルが連鎖分離（iOS 26+ `GlassEffectContainer` & iOS 17–25 互換 `Canvas` `.alphaThreshold`＋`.blur` メタボール）。閉じる際はオーバーシュート無しで格納し、タイトルを時間差復帰。
-5. **スクイッシュ押し込み (`SquishyPillButtonStyle`)**
-   押下時に体積を保つ横潰れ（`1.07x / 0.90y`）、離すと低減衰スプリング（`dampingFraction: 0.45`）で反発。
-6. **ゼリー・セグメントピル (`ElasticSegmentedBar`)**
-   タブ切替時に先行端・追従端へ異なるスプリングを与え、移動中だけ白カプセルが進行方向へ伸び縮み。
-7. **ゼリー出現＆ラバーバンドカード (`JellyRubberCard`)**
-   リスト時差（`55ms`）での縦長スカッシュ出現と、漸近抵抗ドラッグ（`rubberBand`）＋反発復帰。
-8. **スパークル・ポップトグル＆数字ロール (`SparklePopToggle`)**
-   タップの縮み→膨張と同時に6粒パステル円が放射拡散し、`.contentTransition(.numericText)` でカウントをロール更新。
-9. **浮遊ゼリー・トーストピル (`JellyToastPill`)**
-   円からカプセルへ弾性展開し、消去時は `dampingFraction: 0.92` で揺れずに収納。
+`ElasticMotion` is a production-ready SwiftUI and UIKit motion library engineered for responsive, physically grounded micro-interactions. It combines UI-independent spring and state-machine primitives (`ElasticMotionCore`) with adaptive iOS 26 Liquid Glass surfaces, seamless iOS 17-25 Canvas Metaball fallbacks, system-first theming, and IME/UTF-16-safe real-time text token detection.
 
----
+## Demo
 
-## Repository Structure
+[Watch Demo Video: Realtime Text Detection and Liquid Cancel UI (MP4)](docs/assets/demo-realtime-detection-liquid-cancel.mp4)
+
+*Demonstrates live IME-safe token detection, ballistic chip flight overlays (`DetectionFlightLayer`), and adaptive Liquid Glass / Canvas Metaball cancel transitions (`LiquidCancelHeaderView`).*
+
+## Key Highlights
+
+- **Adaptive Liquid Glass Architecture**: Automatically adopts native iOS 26 `GlassEffectContainer` surfaces when available, while falling back cleanly to a high-frame-rate Canvas Metaball renderer on iOS 17 through iOS 25.
+- **System-First Theming**: Ships with `ElasticMotionTheme` defaulting to `.system` (Apple HIG semantic colors and Light/Dark Mode parity) so components fit finance, productivity, and enterprise apps out of the box, alongside an opt-in `.pastel` preset.
+- **Swift 6 Strict Concurrency**: Built from the ground up for Swift 6.0+ with `Sendable`-safe physics tokens, state machines, and isolated UI boundaries.
+- **Testable UI-Independent Core**: Core kinematics, geometry math, state machines, and text detection live in `ElasticMotionCore`, runnable directly via `swift test` on macOS 14+ without launching a simulator.
+- **Accessibility & IME/UTF-16 Safe**: Respects `Reduce Motion` and `Reduce Transparency` across all components and prevents cursor or range corruption during CJK/Japanese IME composition.
+
+## Requirements
+
+| Platform / Tool | Requirement | Notes |
+| :--- | :--- | :--- |
+| **iOS (Minimum)** | iOS 17.0+ | Full component support with Canvas Metaball fallback |
+| **iOS (Enhanced)** | iOS 26.0+ | Automatic native Liquid Glass (`GlassEffectContainer`) rendering |
+| **Swift** | Swift 6.0+ | Strict Concurrency compliant |
+| **macOS (Unit Tests)** | macOS 14.0+ | Runs `ElasticMotionCore` Swift Testing suite via `swift test` |
+| **Package Manager** | Swift Package Manager | Defined in [Package.swift](Package.swift) |
+
+## Installation
+
+Add this repository as a package dependency in your `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/HR0101/ios-elastic-motion.git", from: "1.0.0")
+]
+```
+
+Then add `ElasticMotion` to your target dependencies:
+
+```swift
+targets: [
+    .target(
+        name: "YourApp",
+        dependencies: [
+            .product(name: "ElasticMotion", package: "ios-elastic-motion")
+        ]
+    )
+]
+```
+
+## Quick Start
+
+```swift
+import SwiftUI
+import ElasticMotion
+
+struct QuickStartView: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            Button("Confirm Action") { }
+                .buttonStyle(ElasticPillButtonStyle())
+        }
+        .padding()
+        .elasticMotionTheme(.system)
+    }
+}
+```
+
+## Component Catalog (9 Patterns)
+
+| # | Pattern / Component | Layer | Description |
+| :- | :--- | :--- | :--- |
+| 1 | `ElasticArchSheetShape` | SwiftUI | Elastic arch-deforming sheet contour driven by drag and presentation progress. |
+| 2 | `DetectionFlightLayer` | SwiftUI | Ballistic flight overlay that animates detected text tokens from source bounds to target slots. |
+| 3 | `LiquidCancelHeaderView` | SwiftUI | Adaptive Liquid Glass (iOS 26+) / Canvas Metaball (iOS 17-25) header with fluid cancel morphing. |
+| 4 | `ElasticPillButtonStyle` | SwiftUI | Tactile pill button style with velocity-aware compression and spring rebound. |
+| 5 | `ElasticSegmentedBar` | SwiftUI | Rubber-band segmented selector with continuous elastic indicator stretching. |
+| 6 | `ElasticRubberCard` | SwiftUI | Interactive card surface with resistance-clamped drag physics and snap-back recovery. |
+| 7 | `ElasticBurstToggle` | SwiftUI | Elastic toggle switch with subtle radial burst feedback and damped settle. |
+| 8 | `ElasticToastPill` | SwiftUI | Floating status toast pill with spring-driven presentation, swipe dismissal, and status tinting. |
+| 9 | Realtime Token Detection Pipeline | Core + UIKit/SwiftUI | IME-aware, UTF-16-safe real-time text scanning (`ElasticMotionCore`) paired with live visual feedback. |
+
+## Architecture & Repository Layout
 
 ```text
 .
+├── Package.swift                 # SwiftPM manifest (ElasticMotionCore, ElasticMotion)
+├── Sources/
+│   ├── ElasticMotionCore/        # UI-independent physics specs, math, state machines, IME/UTF-16 token detection
+│   └── ElasticMotion/            # 9 SwiftUI/UIKit motion patterns + ElasticMotionTheme
+├── Tests/
+│   └── ElasticMotionTests/       # Swift Testing unit tests for Core logic
+├── ElasticMotionShowcase/        # Demo application importing ElasticMotion + UI tests
 ├── skills/
-│   └── ios-elastic-motion/
-│       ├── SKILL.md
-│       └── references/
-│           ├── motion-spec.md        # 実測タイミング・pt換算・カラー/スプリングトークン
-│           └── swiftui-patterns.md   # iOS 17+ / iOS 26+ Swift 5・6 検証済み実装レシピ
-└── ElasticMotionShowcase/
-    ├── ElasticMotionShowcase.xcodeproj
-    ├── ElasticMotionShowcase/        # SwiftUI + UIKit(UITextView) 全9パターン実装アプリ
-    └── ElasticMotionShowcaseUITests/ # UIテスト一式
+│   └── ios-elastic-motion/       # AI agent skill definition and usage guidelines
+├── docs/assets/                  # Demo media assets
+└── LICENSE                       # MIT License
 ```
 
----
+## Accessibility & IME / UTF-16 Safety
 
-## Skill Installation
+- **Reduce Motion (`accessibilityReduceMotion`)**: Replaces high-amplitude spring overshoot, ballistic arcs, and metaball warping with crisp opacity cross-fades and linear settle transitions.
+- **Reduce Transparency (`accessibilityReduceTransparency`)**: Disables translucent glass blending in favor of high-contrast opaque surfaces using semantic system backgrounds.
+- **Composition-Aware Scanning**: Real-time token detection in `Sources/ElasticMotionCore/` defers detection while `markedTextRange != nil` (such as Japanese Kana-Kanji or Chinese Pinyin input).
+- **UTF-16 Range Alignment**: Boundary calculations bridge Swift `String.Index` and UIKit/NSRange UTF-16 offsets cleanly, preventing out-of-bounds crashes with multibyte characters, surrogate pairs, and composed character sequences.
 
-### Gemini CLI / Antigravity / Claude Code 等
-`skills/ios-elastic-motion` を各エージェントのスキルディレクトリへ配置またはシンボリックリンクして利用できます：
+## AI Agent Skill
+
+This repository includes a dedicated skill package under [`skills/ios-elastic-motion/`](skills/ios-elastic-motion/) so coding agents can generate idiomatic `ElasticMotion` integrations, apply `ElasticMotionTheme` correctly, and respect iOS 26 / iOS 17 fallback boundaries.
+
+## Running Tests
+
+### Core Unit Tests (macOS 14+)
 
 ```bash
-git clone https://github.com/HR0101/ios-elastic-motion.git
-mkdir -p ~/.gemini/skills
-ln -s "$(pwd)/ios-elastic-motion/skills/ios-elastic-motion" ~/.gemini/skills/ios-elastic-motion
+swift test
 ```
 
----
-
-## Running the Showcase App & UI Tests
-
-Xcode プロジェクトを開いて iOS Simulator で実行、またはコマンドラインから UI テストを実行できます（Xcode 27.2 / iOS 27.2 Simulator で動作確認済み）：
+### Showcase App & UI Tests (iOS Simulator)
 
 ```bash
-xcodebuild \
+xcodebuild test \
   -project ElasticMotionShowcase/ElasticMotionShowcase.xcodeproj \
   -scheme ElasticMotionShowcase \
-  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
-  test
+  -destination 'platform=iOS Simulator,name=iPhone 16 Pro'
 ```
+
+## License
+
+`ElasticMotion` is released under the MIT License. See [LICENSE](LICENSE) for full details.

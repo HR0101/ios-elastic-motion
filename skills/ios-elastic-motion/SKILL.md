@@ -1,87 +1,78 @@
 ---
 name: ios-elastic-motion
-description: >-
-  Applies an elastic and liquid iOS UI motion grammar—asymmetric elastic springs,
-  elastic-arch modal sheets, causal text-detection particle-to-pill morphing,
-  cascading Liquid Glass / metaball cancel pills, and cute elastic micro-interactions
-  (squishy press, jelly segmented pills, rubber-band cards, sparkle toggles, jelly toasts)—
-  specifically for iOS app repositories (SwiftUI, UIKit, Xcode projects). Use when building,
-  refactoring, or polishing iOS screens with tactile Liquid Glass morphing (リキッドキャンセルUI),
-  real-time NLP/text detection feedback (リアルタイムテキスト判定), elastic/jelly
-  sheets (弾性シート), or cute bouncy micro-interactions (ぷにぷに・弾力アニメーション).
+description: SwiftPM パッケージ ElasticMotion / ElasticMotionCore（iOS 17.0+, Swift 6.0+）を用いた、触覚的な弾性スプリング・ラバーバンド・リキッドメタボール・トークン検出フライト演出の設計および SwiftUI 実装ガイド。物理トークンとカラーテーマの分離、IME・座標安全ガード、Canvas ブリードパディング、アクセシビリティ対応を一貫して適用する際に使用する。
 ---
 
-# iOS Elastic & Liquid UI Motion Grammar
+# iOS Tactile Elastic & Liquid Motion
 
-iOSアプリ開発リポジトリ（Xcode / SwiftUI / UIKit）向けに、実測モバイルUIモーション解析と同系統の可愛い弾力インタラクション（全9パターン）を設計・実装するためのスキルです。すべてのパターンは iOS Simulator 上での視覚確認および Swift 5 / Swift 6 型チェック済みです。
+弾性スプリング、ラバーバンド減衰、リキッドメタボール結合、テキスト入力連動のトークンフライトを備えた、汎用的な iOS タクタイルモーション設計・実装スキル。
+デフォルトのシステム適応テーマ（`ElasticMotionTheme.system`）により業務・ユーティリティ系を含む幅広いアプリに馴染む一方、`.pastel` などのテーマ差し替えでポップ・プレイフルな表現にも対応できる。
 
-* 実測タイムライン・pt換算・拡張弾力プリセット・カラー仕様: [references/motion-spec.md](./references/motion-spec.md)
-* 型チェック済み SwiftUI 全9パターン実装レシピ（iOS 26+ Liquid Glass & iOS 17+ Canvas Fallback / UIKit TextKit 連携）: [references/swiftui-patterns.md](./references/swiftui-patterns.md)
+## Single Source of Truth
 
----
+実装の唯一の正本はリポジトリ直下の SwiftPM パッケージとする。ドキュメント側へ実装本体を複製せず、常に実コードを参照すること。
 
-## Core iOS Motion Principles
+- パッケージ定義: [`Package.swift`](../../Package.swift)（ターゲット: `ElasticMotionCore` / `ElasticMotion`、iOS 17.0+、Swift 6.0+）
+- 物理仕様・トークン表: [`references/motion-spec.md`](./references/motion-spec.md)
+- 利用レシピ・ソース参照表: [`references/swiftui-patterns.md`](./references/swiftui-patterns.md)
 
-1. **非対称ダンピング（Bouncy Open / Snappy Close）**
-   * **開く・生成する動き**には低減衰スプリング（`dampingFraction ~0.48–0.55` / `response ~0.36–0.46`）を使い、オーバーシュートによる生命感と可愛さを与える。
-   * **閉じる・格納する動き**には高減衰スプリング（`dampingFraction ~0.88–0.95` / `response ~0.28–0.32`）を使い、揺れ戻しを排して素早く次の操作へ戻す。
-2. **体積保存と先端先行（Squash, Stretch & Edge Lag）**
-   * ボタンを押したら面積（体積）を保つよう横へ少し伸ばし縦を潰す（`1.07x, 0.90y`）。セグメント移動では進行方向の端を速く、逆端を遅いスプリングで追従させてゼリーのような伸縮を作る。
-3. **因果関係の視覚接続（Causal Data Flow）**
-   * 認識結果や通知をいきなり出さず、「文字の下線 → 右端オーブ凝縮 → 低めホップ放物線飛翔 → アイコン変態 → ピル展開」や「点からカプセルへ横展開」など、視線の根拠を1本の軌道で繋ぐ。
-4. **リキッド連鎖分離とタイトル時間差復帰（Liquid Cascade & Stagger）**
-   * `[×]` ボタンからの展開は2段階のくびれ分離で順次展開し、中央タイトルは衝突を避けるため「先に退避・格納完了後に時間差復帰」させる。
-5. **静かな背景と一転集中（Quiet Backing）**
-   * モーダル起動時も背面一覧ビューの縮尺は `1.0x` のまま維持し、約 `20%` の半透明スクリムのみで奥行きを作る。
+## 実装ワークフロー
 
----
+### Step 1: 導入方式の判断（SwiftPM 導入 vs 既存アプリへのネイティブ統合）
 
-## Quick Reference (全9パターン: Video 実測 1–4 ＋ Cute Elastic 拡張 5–9)
+1. **SwiftPM パッケージ導入（推奨デフォルト）**
+   - 対象アプリが iOS 17.0+ / Swift 6.0+ に対応しており、パッケージ依存を追加できる場合は [`Package.swift`](../../Package.swift) から `ElasticMotion`（UI + コア）をリンクし、`import ElasticMotion` で利用する。
+   - 物理計算・状態機械・トークン検出のみを単体テストや非 UI レイヤーで使う場合は、UIKit/SwiftUI 非依存の `ElasticMotionCore` のみをリンクする。
+2. **既存アプリへのネイティブ統合（フォールバック）**
+   - 依存追加が制限された環境や、既存デザインシステムへ一部アルゴリズムだけを組み込む場合は、[`references/swiftui-patterns.md`](./references/swiftui-patterns.md) のソース参照表から該当ファイルのみを確認し、以下のガードレールを満たした状態で統合する。
+   - 旧シンボル名からの移行期は [`DeprecatedAliases.swift`](../../Sources/ElasticMotion/Compatibility/DeprecatedAliases.swift) を確認し、新規実装では非推奨エイリアスを使用しない。
 
-`886px` 動画幅を標準iPhone幅 `393pt` に正規化した目安（`1px ≈ 0.444pt`）：
+### Step 2: 物理トークンとテーマの選定
 
-| パターン | トリガー | 主な時間 / スプリング目安 | 主な挙動・目安値 |
-| :--- | :--- | :--- | :--- |
-| **1. 弾性アーチシート** | Dock中央タップ等 | `elasticArchOpen` (`0.45 / 0.52`) | 背面 `1.0x`＋`~20%` 減光。上端が凸アーチ（`~40–62pt`）→ 凹サグ（`~-9pt`）へ減衰振動 |
-| **2. 送信ボタン活性＆発射** | 1文字目入力 / 送信 | `160ms` / `squishRelease` | `#A4A0AB` → `#191729` カラー補間。送信時は `↑` が上方向へポップ消滅 |
-| **3. テキスト判定→ピル** | 入力停止後 `~550ms` | 一連 `~1.22s` (`pillExpand`) | 下線 → 粒(`~8.5pt→4.5pt`)が低めホップ（`~7pt`上制御点）後にベル着弾 → 紫ピル展開 |
-| **4. リキッドキャンセル** | `[×]` タップ | 開 `liquidOpen` / 閉 `liquidClose` | `×` が90°回転(`+`通過) → 1段目 → 2段目が連鎖分離。閉はオーバーシュート無し |
-| **5. スクイッシュ押し込み** | 押下中 (`isPressed`) | 押 `0.22 / 0.78` → 離 `0.36 / 0.45` | `scaleEffect(x: 1.07, y: 0.90)` で横へむにゅっと潰れ、離すとぷるんと跳ねる |
-| **6. ゼリー・セグメント** | タブ選択切替 | 先行端 `0.28 / 0.56`・追従端 `0.44 / 0.64` | 両端に異なるスプリングを与え、移動中だけ白カプセルが横に引き伸びて着地する |
-| **7. ラバーバンドカード** | 一覧出現 / ドラッグ | `jellyPop` / `rubberSnap` (`0.44 / 0.48`) | 出現時は時差 `55ms` で縦長→着地。ドラッグ時は漸近関数で抵抗伸び＋微回転し反発復帰 |
-| **8. スパークル・トグル** | お気に入り押下 | `sparkleBurst` (`0.48 / 0.55`) | 縮み→膨張しつつ6粒のパステル円が放射状に弾け、`.numericText` で数字がロール更新 |
-| **9. 浮遊ゼリー・トースト** | 保存・完了通知 | 開 `toastOpen` / 閉 `toastClose` | アイコン円からぷるんと横展開し、消去時はオーバーシュート無し（`0.92`）で収束 |
+- 物理挙動は [`ElasticMotion.swift`](../../Sources/ElasticMotion/Tokens/ElasticMotion.swift) と [`ElasticSpringSpec.swift`](../../Sources/ElasticMotionCore/ElasticSpringSpec.swift) のプリセットから選ぶ。
+- 配色・サーフェス・ボーダー・影は [`ElasticMotionTheme.swift`](../../Sources/ElasticMotion/Theme/ElasticMotionTheme.swift) で管理し、ルートまたは機能スコープに `.elasticMotionTheme(_:)` を適用する。
+  - 標準アプリ・OS 準拠 UI: `.system`（デフォルト）
+  - 柔らかなリファレンス配色: `.pastel`
+  - ブランド固有 UI: `ElasticMotionTheme` をカスタム生成して注入
 
----
+### Step 3: コンポーネントおよびパターンの組み立て
 
-## Workflow in an iOS App Repository
+- 9 つの標準パターン（Arch Sheet / Token Flight / Liquid Cancel Header / Pill Button / Segmented Bar / Rubber Card / Burst Toggle / Toast Pill / Core Math & Detection）は [`references/swiftui-patterns.md`](./references/swiftui-patterns.md) のレシピに従って組み合わせる。
+- コンポーネント内の文言（キャンセル操作など）はハードコードせず、[`LiquidCancelHeader.swift`](../../Sources/ElasticMotion/Detection/LiquidCancelHeader.swift) の `LiquidCancelLabels` 経由でローカライズ文字列を注入する。
 
-### Step 1: リポジトリ環境のスキャン
-実装前に必ず対象iOSプロジェクトの構成を確認する：
-1. `*.xcodeproj/project.pbxproj` / `Package.swift` から **Minimum Deployment Target**（`iOS 17.0` vs `iOS 26.0`）を確認する。
-2. UI技術スタックを特定する（Pure SwiftUI / UIKit ハイブリッド `UITextView` / `UIHostingController`）。
-3. 既存のデザインシステム（カラー、スプリング定数、Hapticsヘルパー）を確認し、統一感を保つ。
+### Step 4: ガードレール検証
 
-### Step 2: ターゲットOSに応じた実装方式の選択
-* **Pattern 4（リキッドキャンセルUI）の分岐**:
-  * **iOS 26+（`@available(iOS 26.0, *)`）**: `GlassEffectContainer(spacing:)` + `.glassEffect(.regular.interactive(), in:)` + `.glassEffectID(_:in:)`。
-  * **iOS 17–25 互換（または粘性・くびれ幅固定）**: `Canvas`（`.alphaThreshold` + `.blur`）を `AnimatablePair` で駆動するメタボール実装。
-* **Pattern 3（文字認識→飛翔）の座標取得**:
-  * `UITextView`（`UIViewRepresentable`）で `firstRect(for:)` を取得し、`NamedCoordinateSpace` 経由でオーバーレイへ渡す。
+実装完了前に、以下の必須ガードレール 4 項目をすべて満たしているか確認する。
 
-### Step 3: iOS 実装上の重要ガードレール（実機・Simulator 検証済み）
-1. **オーバーレイ粒子によるレイアウト膨張防止**:
-   `DetectionFlightLayer` 等の `Path` 描画ビューは **`ZStack` の兄弟に置かず `.overlay { ... }` に配置する**（`Path` がシートの高さを画面全高へ押し広げるバグを防ぐ）。
-2. **`GlassEffectContainer` 内のアクセシビリティ・ヒット領域分離**:
-   iOS 26+ の `GlassEffectContainer` 内で最初のボタンがコンテナ全体幅を吸い込まないよう、各ボタンに `.buttonStyle(.plain)` と明示的 `.frame(...)`、さらに内側の `HStack` に **`.accessibilityElement(children: .contain)`** を必ず付与する。
-3. **Canvas メタボールの時間差テキスト分離とカプセルクリップ**:
-   `LiquidMetaballCancelHeader` では第1ラベル（`showLabel1`）と第2ラベル（`showLabel2`）の表示フラグを分離し、`p2` が第1ピルから十分離れたタイミングで第2ラベルを出す。展開カプセル（リマインダーピル・トースト等）には **`.clipShape(Capsule())`** を付け、展開途中のテキストはみ出しを防ぐ。
-4. **`ElasticSegmentedBar` の視認性とアニメーション保護**:
-   白背景カード上でもアクティブピルが埋もれないよう、トラックには淡いティント（`softLavender.opacity(0.55)` 等）を使う。また `onGeometryChange` は初期確定またはサイズ大幅変化時のみ発火させ、`select()` の非対称スプリングを同期代入で上書きしない。
-5. **割り込み安全・Reduce Motion・Dynamic Type・Haptics**:
-   遅延連鎖は `DispatchQueue` ではなくキャンセル可能な Swift Concurrency `Task` で管理し、`accessibilityReduceMotion` 時はオーバーシュート・飛翔粒子を抑える。`.sensoryFeedback(.impact(flexibility: .soft), ...)` / `.selection` で触覚を添える。
+## 必須ガードレール
 
-### Step 4: iOS ビルド・シミュレータ視覚検証
-変更後はコンパイルだけでなく実画面の挙動を確認する：
-1. `xcodebuild`（または `swiftc -typecheck -swift-version 6`）でビルド・型チェックを通す。
-2. 可能であれば `xcrun simctl io <UDID> recordVideo` と UI テストを組み合わせ、アニメーション中の **オーバーシュート頂点・文字重なり・レイアウト飛び・タップ領域** を目視確認する。
+### 1. 物理定数（`ElasticMotion`）と色テーマ（`ElasticMotionTheme`）の厳格な分離
+
+- [`ElasticMotion.swift`](../../Sources/ElasticMotion/Tokens/ElasticMotion.swift) にはスプリング・タイミングなどの物理定数のみを定義し、色・グラデーション・シャドウ値を混在させない。
+- コンポーネントは `@Environment(\.elasticMotionTheme)` からセマンティックトークンを取得する。特定テーマ（特に `.pastel`）のカラーリテラルを View 実装へ直接書かない。
+
+### 2. IME 変換ガード・UTF-16/絵文字安全境界・座標サニタイズ
+
+- テキスト入力連動のトークン検出（[`TextTokenDetector.swift`](../../Sources/ElasticMotionCore/TextTokenDetector.swift) / [`TokenTrackingTextView.swift`](../../Sources/ElasticMotion/Detection/TokenTrackingTextView.swift)）では、IME 変換中（`markedTextRange != nil` / `isComposing == true`）の間は確定検出・フライト発火を必ず抑止する。
+- `UITextView` の UTF-16 ベース範囲と Swift `String.Index` の変換では、サロゲートペアや絵文字（拡張書記素クラスタ）の境界を分断しない安全な範囲変換を行う。
+- フライト演出（[`DetectionFlightLayer.swift`](../../Sources/ElasticMotion/Detection/DetectionFlightLayer.swift)）の始点・終点座標は [`ElasticMath.swift`](../../Sources/ElasticMotionCore/ElasticMath.swift) の `sanitizedRect` / `sanitizedPoint` を必ず通し、`CGRect.null`・無限大・`NaN` を排除する。さらに終点アンカー未計測状態（`targetPoint == .zero`）ではアニメーションを起動せず安全にスキップする。
+
+### 3. `LiquidMetaballCancelHeader` の Canvas ブリードパディングによるクリップ防止
+
+- [`LiquidCancelHeader.swift`](../../Sources/ElasticMotion/Detection/LiquidCancelHeader.swift) のメタボール描画では、スプリングのオーバーシュートおよびガウスぼかし・アルファ閾値フィルタが `Canvas` 境界で切断されないよう、`bleed = 32pt` の余白を確保し、描画コンテキストに `translateBy(x: bleed, y: bleed)` を適用する。
+- レイアウト外寸を崩さないよう `.padding(-bleed)` で視覚余白のみを外側へ逃がし、`clipped()` を安易に親へ付与してオーバーシュートを切らない。
+
+### 4. `accessibilityReduceMotion` と `accessibilityReduceTransparency` の全 9 パターン統一対応
+
+- 全 9 パターンで `@Environment(\.accessibilityReduceMotion)` と `@Environment(\.accessibilityReduceTransparency)` を読み取り、例外なくフォールバックを提供する。
+  - **Reduce Motion 有効時**: オーバーシュートを伴うバウンス・フライト軌道・パーティクルバーストを停止し、短時間のクロスフェードまたは非オーバーシュート遷移へ切り替える。
+  - **Reduce Transparency 有効時**: 半透明マテリアル・ぼかし依存のメタボール透過合成を不透明な高コントラスト面と明瞭な境界線へ切り替える。
+- パターン別の具体的なフォールバック規定は [`references/motion-spec.md`](./references/motion-spec.md) を参照する。
+
+## レビューチェックリスト
+
+- [ ] `ElasticMotion` に色定義が混入しておらず、`.system` デフォルトでライト/ダーク両対応できているか
+- [ ] 日本語 IME 変換中（`markedTextRange != nil`）および絵文字を含むテキストで誤検出・クラッシュが起きないか
+- [ ] `sanitizedRect` / `sanitizedPoint` と `targetPoint == .zero` ガードがフライト発火前に通っているか
+- [ ] `LiquidCancelHeader` の `Canvas` に `bleed = 32pt` + `translateBy` が維持され、オーバーシュートがクリップされないか
+- [ ] 全 9 パターンで Reduce Motion / Reduce Transparency 有効時の挙動が仕様どおりにフォールバックするか

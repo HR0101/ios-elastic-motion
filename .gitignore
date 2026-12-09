@@ -6,6 +6,7 @@
 
 # Reference / recorded videos
 *.mp4
+!docs/assets/*.mp4
 *.mov
 
 # Xcode / SwiftPM
