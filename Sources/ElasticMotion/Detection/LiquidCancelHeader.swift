@@ -60,6 +60,7 @@ public struct LiquidCancelHeaderView: View {
     }
 
     public var body: some View {
+        #if compiler(>=6.2)
         if useNativeLiquidGlass {
             if #available(iOS 26.0, macOS 26.0, *) {
                 LiquidGlassCancelHeader(
@@ -84,9 +85,18 @@ public struct LiquidCancelHeaderView: View {
                 onSaveDraft: onSaveDraft
             )
         }
+        #else
+        LiquidMetaballCancelHeader(
+            isExpanded: $isExpanded,
+            labels: labels,
+            onDiscard: onDiscard,
+            onSaveDraft: onSaveDraft
+        )
+        #endif
     }
 }
 
+#if compiler(>=6.2)
 /// Native iOS 26+ Liquid Glass implementation of the expandable cancel header.
 @available(iOS 26.0, macOS 26.0, *)
 public struct LiquidGlassCancelHeader: View {
@@ -336,6 +346,7 @@ private struct AdaptiveGlassCapsuleModifier: ViewModifier {
         }
     }
 }
+#endif
 
 /// iOS 17+ Canvas metaball implementation of the expandable cancel header.
 public struct LiquidMetaballCancelHeader: View {
