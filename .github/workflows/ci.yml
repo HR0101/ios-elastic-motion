@@ -177,5 +177,6 @@ jobs:
             -scheme ElasticMotionShowcase \
             -destination "id=${SIMULATOR_UDID}" \
             -derivedDataPath .derivedData \
+            ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO
