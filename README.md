@@ -13,7 +13,9 @@ English | [日本語](README.ja.md)
 
 ## Demo
 
-[Watch Demo Video: Realtime Text Detection and Liquid Cancel UI (MP4)](docs/assets/demo-realtime-detection-liquid-cancel.mp4)
+<img src="docs/assets/demo-realtime-detection-liquid-cancel.gif" width="320" alt="Realtime Text Detection and Liquid Cancel UI Demo" />
+
+[Watch Full-Resolution Demo Video (MP4)](https://github.com/HR0101/ios-elastic-motion/raw/main/docs/assets/demo-realtime-detection-liquid-cancel.mp4)
 
 *Demonstrates live IME-safe token detection, ballistic chip flight overlays (`DetectionFlightLayer`), and adaptive Liquid Glass / Canvas Metaball cancel transitions (`LiquidCancelHeaderView`).*
 

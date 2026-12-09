@@ -13,7 +13,9 @@
 
 ## デモ
 
-[デモ動画を再生: リアルタイムテキスト判定とリキッドキャンセルUI (MP4)](docs/assets/demo-realtime-detection-liquid-cancel.mp4)
+<img src="docs/assets/demo-realtime-detection-liquid-cancel.gif" width="320" alt="リアルタイムテキスト判定とリキッドキャンセルUI デモ" />
+
+[高画質デモ動画を再生 (MP4)](https://github.com/HR0101/ios-elastic-motion/raw/main/docs/assets/demo-realtime-detection-liquid-cancel.mp4)
 
 *IME変換に安全なリアルタイムトークン検出、弾道飛行オーバーレイ（`DetectionFlightLayer`）、および Liquid Glass / Canvas Metaball によるリキッドキャンセル遷移（`LiquidCancelHeaderView`）の動作を確認できます。*
 
