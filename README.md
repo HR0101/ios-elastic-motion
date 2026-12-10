@@ -13,11 +13,11 @@ English | [日本語](README.ja.md)
 
 ## Demo
 
-<img src="docs/assets/demo-realtime-detection-liquid-cancel.gif" width="320" alt="Realtime Text Detection and Liquid Cancel UI Demo" />
+<img src="docs/assets/demo-elastic-motion-showcase.gif" width="320" alt="ElasticMotionShowcase Demo" />
 
-[Watch Full-Resolution Demo Video (MP4)](https://github.com/HR0101/ios-elastic-motion/raw/main/docs/assets/demo-realtime-detection-liquid-cancel.mp4)
+[Watch Full-Resolution Demo Video (MP4)](https://github.com/HR0101/ios-elastic-motion/raw/main/docs/assets/demo-elastic-motion-showcase.mp4)
 
-*Demonstrates live IME-safe token detection, ballistic chip flight overlays (`DetectionFlightLayer`), and adaptive Liquid Glass / Canvas Metaball cancel transitions (`LiquidCancelHeaderView`).*
+*Recorded from `ElasticMotionShowcase` on iOS Simulator: Elastic Segmented Bar, Elastic Arch Sheet, IME-safe real-time token detection with `DetectionFlightLayer`, `LiquidCancelHeaderView` (iOS 26 Liquid Glass & iOS 17-25 Canvas Metaball), Sparkle Toggle, Rubber-Band Card, and Jelly Toast.*
 
 ## Key Highlights
 

@@ -13,11 +13,11 @@
 
 ## デモ
 
-<img src="docs/assets/demo-realtime-detection-liquid-cancel.gif" width="320" alt="リアルタイムテキスト判定とリキッドキャンセルUI デモ" />
+<img src="docs/assets/demo-elastic-motion-showcase.gif" width="320" alt="ElasticMotionShowcase デモ" />
 
-[高画質デモ動画を再生 (MP4)](https://github.com/HR0101/ios-elastic-motion/raw/main/docs/assets/demo-realtime-detection-liquid-cancel.mp4)
+[高画質デモ動画を再生 (MP4)](https://github.com/HR0101/ios-elastic-motion/raw/main/docs/assets/demo-elastic-motion-showcase.mp4)
 
-*IME変換に安全なリアルタイムトークン検出、弾道飛行オーバーレイ（`DetectionFlightLayer`）、および Liquid Glass / Canvas Metaball によるリキッドキャンセル遷移（`LiquidCancelHeaderView`）の動作を確認できます。*
+*`ElasticMotionShowcase` を iOS シミュレータで実機収録したデモです（Elastic Segmented Bar、Elastic Arch Sheet、IME変換に安全なリアルタイムトークン検出＋`DetectionFlightLayer`、`LiquidCancelHeaderView` による iOS 26 Liquid Glass / Canvas Metaball 遷移、Sparkle Toggle、Rubber-Band Card、Jelly Toast）。*
 
 ## 主な特長
 
