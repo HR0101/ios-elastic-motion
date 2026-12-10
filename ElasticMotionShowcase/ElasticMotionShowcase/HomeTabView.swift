@@ -9,6 +9,7 @@ struct HomeTabView: View {
     @Environment(\.elasticMotionTheme) private var theme
     @State private var selectedCategoryIndex: Int = 0
     @State private var selectedFilter: MemoQuickFilter = .all
+    @State private var selectedIntensity: MotionIntensity = .standard
 
     private var selectedCategory: MemoCategory {
         let categories = MemoCategory.allCases
@@ -39,6 +40,21 @@ struct HomeTabView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text("Motion Intensity")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Picker("Intensity", selection: $selectedIntensity) {
+                        ForEach(MotionIntensity.allCases, id: \.self) { level in
+                            Text(level.displayName).tag(level)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(maxWidth: 240)
+                }
+                .padding(.horizontal, 16)
+
                 ElasticSegmentedBar(
                     items: MemoCategory.segmentTitles,
                     selection: $selectedCategoryIndex
@@ -62,6 +78,7 @@ struct HomeTabView: View {
             .padding(.bottom, 112)
         }
         .scrollIndicators(.hidden)
+        .elasticIntensity(selectedIntensity)
     }
 
     private var filterChipStrip: some View {
@@ -70,7 +87,7 @@ struct HomeTabView: View {
                 ForEach(MemoQuickFilter.allCases) { filter in
                     let isSelected = selectedFilter == filter
                     Button {
-                        withAnimation(ElasticMotion.elasticTab) {
+                        withAnimation(ElasticMotion.animation(.elasticTab, intensity: selectedIntensity)) {
                             selectedFilter = filter
                         }
                     } label: {
@@ -222,6 +239,6 @@ struct HomeTabView: View {
     private var cardBackgroundColor: Color {
         themePreset == .pastel
             ? Color(red: 0.99, green: 0.98, blue: 1.0)
-            : Color(.secondarySystemGroupedBackground)
+            : theme.opaqueSurface
     }
 }

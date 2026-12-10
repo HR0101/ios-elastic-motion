@@ -2,14 +2,15 @@ English | [日本語](README.ja.md)
 
 # ElasticMotion
 
-**Tactile, physics-driven elastic and liquid motion components for iOS.**
+**Tactile, physics-driven elastic and liquid motion library for iOS 17+ and macOS 14+.**
 
 - **Swift**: 6.0+ (Strict Concurrency)
-- **iOS**: 17.0+ (Enhanced iOS 26+ Liquid Glass, Canvas Metaball fallback on iOS 17-25)
+- **Platforms**: iOS 17.0+ and macOS 14.0+ (Enhanced iOS 18+/macOS 15+ `MeshGradient`, iOS 26+/macOS 26+ Liquid Glass, Metal GPU shaders, CoreHaptics / AppKit Haptics)
 - **Package Manager**: Swift Package Manager ([Package.swift](Package.swift))
+- **AI Agent Index**: [`llms.txt`](llms.txt) | [`AGENTS.md`](AGENTS.md) | [`manifest.json`](skills/ios-elastic-motion/manifest.json)
 - **License**: MIT ([LICENSE](LICENSE))
 
-`ElasticMotion` is a production-ready SwiftUI and UIKit motion library engineered for responsive, physically grounded micro-interactions. It combines UI-independent spring and state-machine primitives (`ElasticMotionCore`) with adaptive iOS 26 Liquid Glass surfaces, seamless iOS 17-25 Canvas Metaball fallbacks, system-first theming, and IME/UTF-16-safe real-time text token detection.
+`ElasticMotion` is a production-ready SwiftUI motion library for **both iOS and macOS** engineered around a 3-layer composable API: UI-independent physics primitives (`ElasticMotionCore`), 1-line drop-in modifiers / Metal shaders / haptics (`Layer 1`), and ready-made commercial components (`Layer 2`) including IME/UTF-16-safe real-time text token tracking on both `UITextView` (iOS) and `NSTextView` (macOS).
 
 ## Demo
 
@@ -31,10 +32,10 @@ English | [日本語](README.ja.md)
 
 | Platform / Tool | Requirement | Notes |
 | :--- | :--- | :--- |
-| **iOS (Minimum)** | iOS 17.0+ | Full component support with Canvas Metaball fallback |
-| **iOS (Enhanced)** | iOS 26.0+ | Automatic native Liquid Glass (`GlassEffectContainer`) rendering |
+| **iOS / iPadOS** | iOS 17.0 - 27.x | Full component support, resizable iPhone / iPhone Duo ready (zero `UIScreen.main`), native Liquid Glass on OS 26+/27+ |
+| **macOS** | macOS 14.0 - 27.x | Full SwiftUI + AppKit `NSTextView`, `NSHapticFeedbackManager`, pointer-interactive Liquid Glass, `.elasticWindowActiveAware()` |
+| **Xcode** | Xcode 26 / Xcode 27 | Swift Package Manager & Xcode 27 Agent Skills compatible |
 | **Swift** | Swift 6.0+ | Strict Concurrency compliant |
-| **macOS (Unit Tests)** | macOS 14.0+ | Runs `ElasticMotionCore` Swift Testing suite via `swift test` |
 | **Package Manager** | Swift Package Manager | Defined in [Package.swift](Package.swift) |
 
 ## Installation
@@ -116,16 +117,34 @@ struct QuickStartView: View {
 - **Composition-Aware Scanning**: Real-time token detection in `Sources/ElasticMotionCore/` defers detection while `markedTextRange != nil` (such as Japanese Kana-Kanji or Chinese Pinyin input).
 - **UTF-16 Range Alignment**: Boundary calculations bridge Swift `String.Index` and UIKit/NSRange UTF-16 offsets cleanly, preventing out-of-bounds crashes with multibyte characters, surrogate pairs, and composed character sequences.
 
-## AI Agent Skill
+## AI Agent Discoverability & Skill
 
-This repository includes a dedicated skill package under [`skills/ios-elastic-motion/`](skills/ios-elastic-motion/) so coding agents can generate idiomatic `ElasticMotion` integrations, apply `ElasticMotionTheme` correctly, and respect iOS 26 / iOS 17 fallback boundaries.
+This repository is engineered for zero-friction discovery by AI coding agents (Claude Code, Cursor, Codex, Gemini CLI):
+
+- **[`llms.txt`](llms.txt)**: Compact root-level routing table mapping UI surfaces and intents to exact APIs, file paths, iOS/macOS support, and 1-line snippets.
+- **[`AGENTS.md`](AGENTS.md)**: Repo-level coding agent guidelines covering the 3-layer architecture, iOS 17+ / macOS 14+ rules, Swift 6 concurrency, Reduce Motion, and verification commands.
+- **[`skills/ios-elastic-motion/manifest.json`](skills/ios-elastic-motion/manifest.json)**: Machine-readable JSON catalog of all Layer 0 / Layer 1 / Layer 2 APIs, validated automatically by `scripts/check-docs-drift.py`.
+- **Structured Source Headers**: Every source file includes `@elastic-layer`, `@platforms`, and `@keywords` metadata comments (`grep -rn "@keywords:" Sources/`).
+- **[`skills/ios-elastic-motion/`](skills/ios-elastic-motion/)**: Full SwiftUI skill instructions and motion specifications.
 
 ## Running Tests
+
+### Build Package (iOS 17+ & macOS 14+)
+
+```bash
+swift build
+```
 
 ### Core Unit Tests (macOS 14+)
 
 ```bash
 swift test
+```
+
+### Docs & Manifest Drift Check
+
+```bash
+python3 scripts/check-docs-drift.py
 ```
 
 ### Showcase App & UI Tests (iOS Simulator)

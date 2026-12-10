@@ -1,3 +1,7 @@
+// @elastic-layer: Layer 2 (Sheet Component)
+// @platforms: iOS 17.0 - 27.x, iPadOS 17.0 - 27.x, macOS 14.0 - 27.x
+// @keywords: archSheet, bottomSheet, overdrag, shadowSeparation, velocityDismiss, haptics, maxSheetWidth, resizableWindow
+
 import ElasticMotionCore
 import SwiftUI
 
@@ -22,6 +26,7 @@ public struct ElasticArchSheetShape: Shape, Sendable {
         guard rect.width > 0, rect.height > 0 else { return Path() }
 
         let r = min(cornerRadius, rect.width * 0.5, rect.height * 0.5)
+        let clampedBow = min(max(bowOffset, -48), 48)
         var path = Path()
 
         path.move(to: CGPoint(x: rect.minX, y: rect.minY + r))
@@ -29,10 +34,9 @@ public struct ElasticArchSheetShape: Shape, Sendable {
             to: CGPoint(x: rect.minX + r, y: rect.minY),
             control: CGPoint(x: rect.minX, y: rect.minY)
         )
-        // Top edge quadratic Bezier arch/sag: at t = 0.5, y(0.5) = rect.minY + bowOffset * 0.5.
         path.addQuadCurve(
             to: CGPoint(x: rect.maxX - r, y: rect.minY),
-            control: CGPoint(x: rect.midX, y: rect.minY + bowOffset)
+            control: CGPoint(x: rect.midX, y: rect.minY + clampedBow)
         )
         path.addQuadCurve(
             to: CGPoint(x: rect.maxX, y: rect.minY + r),
@@ -47,12 +51,17 @@ public struct ElasticArchSheetShape: Shape, Sendable {
 }
 
 /// Overlay container that presents content in a bottom sheet with an elastic
-/// convex-to-concave top arch while keeping the background view at 1.0x scale.
+/// convex-to-concave top arch, separated static shadow layer for 120Hz performance,
+/// upward overdrag arch stretching, and velocity-predicted dismissal.
 public struct ElasticSheetOverlay<Content: View>: View {
     @Binding public var isPresented: Bool
+    private let maxSheetWidth: CGFloat?
     private let content: () -> Content
 
     @Environment(\.elasticMotionTheme) private var theme
+    @Environment(\.elasticMotionIntensity) private var intensity
+    @Environment(\.elasticHapticsEnabled) private var hapticsEnabled
+    @Environment(\.elasticWindowActive) private var isWindowActive
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -60,16 +69,19 @@ public struct ElasticSheetOverlay<Content: View>: View {
     @State private var presentationProgress: CGFloat = 0
     @State private var bowOffset: CGFloat = 0
     @State private var dragTranslation: CGFloat = 0
+    @State private var velocityFilter = ElasticVelocityFilter()
     @State private var animationTask: Task<Void, Never>?
 
     private let cornerRadius: CGFloat = 28
-    private let maxArchHeadroom: CGFloat = 28
+    private let maxArchHeadroom: CGFloat = 32
 
     public init(
         isPresented: Binding<Bool>,
+        maxSheetWidth: CGFloat? = 620,
         @ViewBuilder content: @escaping () -> Content
     ) {
         self._isPresented = isPresented
+        self.maxSheetWidth = maxSheetWidth
         self.content = content
     }
 
@@ -89,7 +101,7 @@ public struct ElasticSheetOverlay<Content: View>: View {
                             .opacity(Double(presentationProgress))
                             .ignoresSafeArea()
                             .onTapGesture {
-                                dismiss()
+                                isPresented = false
                             }
                             .accessibilityAddTraits(.isButton)
                             .accessibilityLabel("Dismiss sheet")
@@ -98,6 +110,15 @@ public struct ElasticSheetOverlay<Content: View>: View {
                             Spacer(minLength: maxArchHeadroom)
 
                             ZStack(alignment: .top) {
+                                // Separated static rounded shadow avoids per-frame full-screen mask rasterization.
+                                if !reduceTransparency {
+                                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                                        .fill(theme.sheetTop.opacity(0.01))
+                                        .shadow(color: theme.scrim.opacity(0.32), radius: 18, y: -4)
+                                        .allowsHitTesting(false)
+                                        .accessibilityHidden(true)
+                                }
+
                                 sheetSurface(bow: effectiveBow)
 
                                 VStack(spacing: 0) {
@@ -113,10 +134,12 @@ public struct ElasticSheetOverlay<Content: View>: View {
                                 }
                                 .padding(.bottom, proxy.safeAreaInsets.bottom)
                             }
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: maxSheetWidth ?? .infinity)
+                            .opacity(isWindowActive ? 1.0 : 0.86)
                             .offset(y: verticalOffset)
-                            .gesture(sheetDragGesture)
+                            .gesture(sheetDragGesture(containerHeight: containerHeight))
                         }
+                        .frame(maxWidth: .infinity, alignment: .bottom)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 }
@@ -167,17 +190,33 @@ public struct ElasticSheetOverlay<Content: View>: View {
         }
     }
 
-    private var sheetDragGesture: some Gesture {
-        DragGesture(minimumDistance: 8)
+    private func sheetDragGesture(containerHeight: CGFloat) -> some Gesture {
+        let dismissThreshold = min(125, max(56, containerHeight * 0.24))
+        return DragGesture(minimumDistance: 8)
             .onChanged { value in
                 dragTranslation = value.translation.height
+                velocityFilter.update(velocity: value.velocity)
             }
             .onEnded { value in
-                let shouldDismiss = value.translation.height > 120 || value.predictedEndTranslation.height > 260
+                let filteredVelocity = velocityFilter.current.height
+                let predictedHeight = value.translation.height + filteredVelocity * 0.14
+                let shouldDismiss = predictedHeight > dismissThreshold || value.predictedEndTranslation.height > dismissThreshold * 2.0
+                velocityFilter.reset()
+
                 if shouldDismiss {
                     isPresented = false
                 } else {
-                    withAnimation(ElasticMotion.animation(.elasticArchOpen, reduceMotion: reduceMotion)) {
+                    if hapticsEnabled {
+                        ElasticHapticEngine.shared.playBounceLanding(impactVelocity: filteredVelocity, bounceCount: 1)
+                    }
+                    withAnimation(
+                        ElasticMotion.animation(
+                            .elasticArchOpen,
+                            intensity: intensity,
+                            initialVelocity: min(max(Double(abs(filteredVelocity) / 600.0), 0), 12),
+                            reduceMotion: reduceMotion
+                        )
+                    ) {
                         dragTranslation = 0
                     }
                 }
@@ -188,14 +227,16 @@ public struct ElasticSheetOverlay<Content: View>: View {
         if translation >= 0 {
             return translation
         }
-        return ElasticMath.rubberBand(translation, limit: 24)
+        return ElasticMath.rubberBand(translation, limit: 24 * intensity.amplitudeScale)
     }
 
     private func dragBowOffset(_ translation: CGFloat) -> CGFloat {
+        let scale = intensity.amplitudeScale
         if translation >= 0 {
-            return min(22, translation * 0.14)
+            return min(24 * scale, translation * 0.14 * scale)
         }
-        return ElasticMath.rubberBand(translation * 0.35, limit: 16)
+        // Upward overdrag stretches the top arch upward like an elastic membrane.
+        return ElasticMath.rubberBand(translation * 0.42, limit: 24 * scale)
     }
 
     private func present() {
@@ -211,18 +252,34 @@ public struct ElasticSheetOverlay<Content: View>: View {
             return
         }
 
+        let scale = intensity.amplitudeScale
         presentationProgress = 0
-        bowOffset = -28
+        bowOffset = -28 * scale
 
-        withAnimation(ElasticMotion.animation(.elasticArchOpen, reduceMotion: false)) {
+        withAnimation(
+            ElasticMotion.animation(
+                .elasticArchOpen,
+                intensity: intensity,
+                reduceMotion: false
+            )
+        ) {
             presentationProgress = 1
-            bowOffset = 14
+            bowOffset = 14 * scale
         }
 
         animationTask = Task {
             try? await Task.sleep(for: .milliseconds(210))
             guard !Task.isCancelled else { return }
-            withAnimation(ElasticMotion.animation(.elasticArchOpen, reduceMotion: false)) {
+            if hapticsEnabled {
+                ElasticHapticEngine.shared.playBounceLanding(impactVelocity: 640, bounceCount: 2)
+            }
+            withAnimation(
+                ElasticMotion.animation(
+                    .elasticArchOpen,
+                    intensity: intensity,
+                    reduceMotion: false
+                )
+            ) {
                 bowOffset = 0
             }
         }
@@ -245,9 +302,15 @@ public struct ElasticSheetOverlay<Content: View>: View {
             return
         }
 
-        withAnimation(ElasticMotion.animation(.liquidClose, reduceMotion: false)) {
+        withAnimation(
+            ElasticMotion.animation(
+                .liquidClose,
+                intensity: intensity,
+                reduceMotion: false
+            )
+        ) {
             presentationProgress = 0
-            bowOffset = 18
+            bowOffset = 18 * intensity.amplitudeScale
             dragTranslation = 0
         }
 
@@ -263,10 +326,11 @@ public struct ElasticSheetOverlay<Content: View>: View {
 public extension View {
     func elasticArchSheet<Content: View>(
         isPresented: Binding<Bool>,
+        maxSheetWidth: CGFloat? = 620,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
         overlay {
-            ElasticSheetOverlay(isPresented: isPresented, content: content)
+            ElasticSheetOverlay(isPresented: isPresented, maxSheetWidth: maxSheetWidth, content: content)
         }
     }
 }

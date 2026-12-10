@@ -1,6 +1,12 @@
+// @elastic-layer: Layer 2 (Detection Flight Layer)
+// @platforms: iOS 17+, macOS 14+
+// @keywords: flight, bezier, orb, shockwave, trail, haptics, detection
+
 import ElasticMotionCore
 import SwiftUI
 
+/// High-framerate token-to-target flight canvas with adaptive trail density,
+/// impact shockwave ring, and synchronized `ElasticHapticEngine` orb impact feedback.
 public struct DetectionFlightLayer: View, Animatable {
     public var phase: DetectionPhase
     public var tokenRect: CGRect
@@ -11,7 +17,11 @@ public struct DetectionFlightLayer: View, Animatable {
     public var accentColor: Color?
 
     @Environment(\.elasticMotionTheme) private var theme
+    @Environment(\.elasticHapticsEnabled) private var hapticsEnabled
+    @Environment(\.elasticPerformanceTier) private var performanceTier
+    @Environment(\.elasticWindowActive) private var isWindowActive
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     public init(
         phase: DetectionPhase,
@@ -50,10 +60,17 @@ public struct DetectionFlightLayer: View, Animatable {
     }
 
     public var body: some View {
+        let policy = MotionFeedbackPolicy.resolved(
+            reduceMotion: reduceMotion,
+            reduceTransparency: reduceTransparency,
+            isWindowActive: isWindowActive,
+            preferredTier: performanceTier
+        )
+
         Group {
             if shouldRender {
                 Canvas(opaque: false, colorMode: .linear, rendersAsynchronously: false) { context, _ in
-                    render(in: &context)
+                    render(in: &context, policy: policy)
                 }
             } else {
                 Color.clear
@@ -61,6 +78,11 @@ public struct DetectionFlightLayer: View, Animatable {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .onChange(of: phase) { _, newPhase in
+            if newPhase == .pillActive, hapticsEnabled {
+                ElasticHapticEngine.shared.playOrbImpact()
+            }
+        }
     }
 
     private var resolvedAccent: Color {
@@ -87,14 +109,17 @@ public struct DetectionFlightLayer: View, Animatable {
         }
     }
 
-    private func render(in context: inout GraphicsContext) {
+    private func render(in context: inout GraphicsContext, policy: MotionFeedbackPolicy) {
         guard let geometry = sanitizedGeometry else { return }
         let safeRect = geometry.rect
         let safeTarget = geometry.target
         let accent = resolvedAccent
 
-        let safeStart = clampedUnit(underlineTrimStart)
-        let safeEnd = clampedUnit(underlineTrimEnd)
+        let rawStart = clampedUnit(underlineTrimStart)
+        let rawEnd = clampedUnit(underlineTrimEnd)
+        // Guard against trim inversion during rapid re-trigger interrupts.
+        let safeStart = min(rawStart, rawEnd)
+        let safeEnd = max(rawStart, rawEnd)
         let safeProgress = clampedUnit(flightProgress)
 
         let underlineY = safeRect.maxY + 2
@@ -146,16 +171,16 @@ public struct DetectionFlightLayer: View, Animatable {
             let diameter = max(0, 9.5 - 4.8 * safeProgress)
             guard diameter.isFinite, diameter > 0 else { return }
 
-            // Soft motion trail behind the primary orb.
-            for step in 1...3 {
-                let trailT = max(0, safeProgress - CGFloat(step) * 0.045)
+            let trailSteps = max(1, Int(round(4.0 * policy.particleMultiplier)))
+            for step in 1...trailSteps {
+                let trailT = max(0, safeProgress - CGFloat(step) * 0.042)
                 guard let trailPoint = ElasticMath.sanitizedPoint(
                     ElasticMath.quadBezierPoint(t: trailT, p0: p0, control: control, p1: safeTarget)
                 ) else { continue }
-                let trailScale = max(0, 1.0 - CGFloat(step) * 0.22)
+                let trailScale = max(0, 1.0 - CGFloat(step) * 0.20)
                 let trailDiameter = max(0, diameter * trailScale)
                 guard trailDiameter > 0 else { continue }
-                let trailOpacity = Double(max(0, 0.34 - Double(step) * 0.09))
+                let trailOpacity = Double(max(0, 0.36 - Double(step) * 0.08))
                 drawOrb(
                     in: &context,
                     at: trailPoint,
@@ -169,6 +194,25 @@ public struct DetectionFlightLayer: View, Animatable {
                 ElasticMath.quadBezierPoint(t: safeProgress, p0: p0, control: control, p1: safeTarget)
             ) else { return }
             drawOrb(in: &context, at: headPoint, diameter: diameter, color: accent, opacity: 1.0)
+
+            // Impact shockwave ring near target arrival.
+            if safeProgress > 0.78 {
+                let shockProgress = (safeProgress - 0.78) / 0.22
+                let ringDiameter = 12 + shockProgress * 36
+                let ringRect = CGRect(
+                    x: safeTarget.x - ringDiameter * 0.5,
+                    y: safeTarget.y - ringDiameter * 0.5,
+                    width: ringDiameter,
+                    height: ringDiameter
+                )
+                if ElasticMath.isValidRect(ringRect) {
+                    context.stroke(
+                        Path(ellipseIn: ringRect),
+                        with: .color(accent.opacity(Double(1.0 - shockProgress) * 0.55)),
+                        lineWidth: max(1.0, 2.5 * (1.0 - shockProgress))
+                    )
+                }
+            }
 
         case .idle, .pillActive:
             break

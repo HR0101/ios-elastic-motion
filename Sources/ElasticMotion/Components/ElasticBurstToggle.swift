@@ -1,3 +1,7 @@
+// @elastic-layer: Layer 2 (Input Component)
+// @platforms: iOS 17.0 - 27.x, macOS 14.0 - 27.x
+// @keywords: toggle, switch, sparkle, burst, favorite
+
 import SwiftUI
 
 public struct ElasticBurstToggle: View {

@@ -2,14 +2,15 @@
 
 # ElasticMotion
 
-**iOS向けの汎用・触覚的（Tactile）物理ベース Elastic & Liquid モーションライブラリ**
+**iOS 17+ / macOS 14+ 両対応の汎用・触覚的（Tactile）物理ベース Elastic & Liquid モーションライブラリ**
 
 - **Swift**: 6.0+（Strict Concurrency 準拠）
-- **iOS**: 17.0+（iOS 26+ ネイティブ Liquid Glass 自動対応、iOS 17-25 は Canvas Metaball フォールバック）
+- **対応プラットフォーム**: iOS 17.0+ / macOS 14.0+（iOS 18+/macOS 15+ `MeshGradient`、iOS 26+/macOS 26+ Liquid Glass、Metal GPU シェーダー、CoreHaptics / AppKit Haptics 自動適応）
 - **パッケージ管理**: Swift Package Manager（[Package.swift](Package.swift)）
+- **AI エージェント向け索引**: [`llms.txt`](llms.txt) | [`AGENTS.md`](AGENTS.md) | [`manifest.json`](skills/ios-elastic-motion/manifest.json)
 - **ライセンス**: MIT（[LICENSE](LICENSE)）
 
-`ElasticMotion` は、プロダクション品質のマイクロインタラクションを実現する SwiftUI / UIKit 向けモーションライブラリです。UI非依存の物理仕様・状態機械コア（`ElasticMotionCore`）を基盤に、iOS 26 のネイティブ Liquid Glass 自動対応、iOS 17〜25 向けの Canvas Metaball フォールバック、システム準拠のテーマ機構、IME/UTF-16 安全なリアルタイムテキスト検出を統合しています。
+`ElasticMotion` は、iOS と macOS の両方でプロダクション品質のマイクロインタラクションを実現する 3 層構造の SwiftUI モーションライブラリです。UI 非依存の物理コア（`ElasticMotionCore`）、1 行で導入できる Modifier・Metal シェーダー・ハプティクス層（Layer 1）、そして `UITextView`（iOS）/ `NSTextView`（macOS）両対応の IME 安全テキスト検出や商用 UI コンポーネント群（Layer 2）を統合しています。
 
 ## デモ
 
@@ -31,10 +32,10 @@
 
 | 項目 | 要件 | 備考 |
 | :--- | :--- | :--- |
-| **最小対応 OS** | iOS 17.0+ | 全コンポーネント動作（Canvas Metaball フォールバック適用） |
-| **拡張対応 OS** | iOS 26.0+ | ネイティブ Liquid Glass（`GlassEffectContainer`）自動適用 |
+| **iOS / iPadOS** | iOS 17.0 - 27.x | 全コンポーネント動作、リサイズ可能 iPhone / iPhone Duo 対応（`UIScreen.main` 依存ゼロ）、OS 26+/27+ ネイティブ Liquid Glass 自動適用 |
+| **macOS** | macOS 14.0 - 27.x | SwiftUI + AppKit `NSTextView`、`NSHapticFeedbackManager`、ポインタ連動 Liquid Glass、`.elasticWindowActiveAware()` 対応 |
+| **Xcode** | Xcode 26 / Xcode 27 | Swift Package Manager および Xcode 27 Agent Skills ワークフロー対応 |
 | **Swift** | Swift 6.0+ | Strict Concurrency 準拠 |
-| **macOS（ユニットテスト）** | macOS 14.0+ | `ElasticMotionCore` の Swift Testing を `swift test` で実行可能 |
 | **パッケージ管理** | Swift Package Manager | [Package.swift](Package.swift) にて定義 |
 
 ## インストール
@@ -116,16 +117,34 @@ struct QuickStartView: View {
 - **変換中状態の尊重**: `Sources/ElasticMotionCore/` のリアルタイム検出ロジックは、日本語のかな漢字変換など未確定テキスト（`markedTextRange`）が存在する間、誤検出を回避します。
 - **UTF-16 オフセット整合**: Swift の `String.Index` と UIKit / `NSRange` の UTF-16 オフセット変換を厳密に扱い、日本語・サロゲートペア・結合文字を含む文字列でも範囲外クラッシュを防止します。
 
-## AI エージェント向けスキル
+## AI エージェント向け探索ガイド・スキル
 
-[`skills/ios-elastic-motion/`](skills/ios-elastic-motion/) に AI コーディングエージェント向けのスキルを同梱しています。`ElasticMotionTheme` の適用規約や iOS 26 / iOS 17 フォールバック設計に沿ったコード生成を自動化できます。
+AI コーディングエージェントが「どの UI にどのアニメーションを適用すべきか」を迷わず即座に特定できるよう、以下の機械可読インデックスを同梱しています。
+
+- **[`llms.txt`](llms.txt)**: UI 用途から最適な API・ファイルパス・iOS/macOS 対応状況・1 行スニペットを引けるルート索引
+- **[`AGENTS.md`](AGENTS.md)**: 3 層アーキテクチャ選定ルール、iOS/macOS クロスプラットフォーム規約、Swift 6 / Reduce Motion / 絵文字禁止ガードレール
+- **[`skills/ios-elastic-motion/manifest.json`](skills/ios-elastic-motion/manifest.json)**: 全公開 API の構造化 JSON カタログ（`scripts/check-docs-drift.py` で実ファイル存在を自動検証）
+- **ソースヘッダメタデータ**: 全ソースファイル先頭に `@elastic-layer` / `@platforms` / `@keywords` を付与（`grep -rn "@keywords:" Sources/` で横断検索可能）
+- **[`skills/ios-elastic-motion/`](skills/ios-elastic-motion/)**: 詳細な SwiftUI 実装スキルと物理仕様書
 
 ## テストの実行方法
+
+### パッケージビルド（iOS 17+ / macOS 14+）
+
+```bash
+swift build
+```
 
 ### コアユニットテスト（macOS 14+）
 
 ```bash
 swift test
+```
+
+### ドキュメント・Manifest 整合性チェック
+
+```bash
+python3 scripts/check-docs-drift.py
 ```
 
 ### デモアプリおよび UI テスト（iOS シミュレータ）

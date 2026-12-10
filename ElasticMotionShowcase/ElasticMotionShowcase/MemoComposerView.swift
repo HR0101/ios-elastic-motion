@@ -9,6 +9,7 @@ struct MemoComposerView: View {
 
     @Environment(\.elasticMotionTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.elasticMotionIntensity) private var intensity
 
     @State private var text: String = ""
     @State private var isComposing: Bool = false
@@ -217,14 +218,14 @@ struct MemoComposerView: View {
             guard !Task.isCancelled else { return }
 
             stateMachine.beginFlight()
-            withAnimation(ElasticMotion.pillExpand) {
+            withAnimation(ElasticMotion.animation(.pillExpand, intensity: intensity, reduceMotion: reduceMotion)) {
                 flightProgress = 1.0
             }
 
             try? await Task.sleep(for: .milliseconds(320))
             guard !Task.isCancelled else { return }
 
-            withAnimation(ElasticMotion.pillExpand) {
+            withAnimation(ElasticMotion.animation(.pillExpand, intensity: intensity, reduceMotion: reduceMotion)) {
                 _ = stateMachine.activatePill()
             }
         }

@@ -1,3 +1,7 @@
+// @elastic-layer: Layer 0/1 (Tokens)
+// @platforms: iOS 17+, macOS 14+
+// @keywords: ElasticMotion, animation, tokens, presets, reduceMotion
+
 @_exported import ElasticMotionCore
 import SwiftUI
 
@@ -10,6 +14,21 @@ public enum ElasticMotion: Sendable {
             return .easeOut(duration: 0.18)
         }
         return .spring(response: spec.response, dampingFraction: spec.dampingFraction)
+    }
+
+    /// Converts a spring specification scaled by `MotionIntensity` and optional `initialVelocity`
+    /// into an interruptible asymmetric elastic animation.
+    public static func animation(
+        _ spec: ElasticSpringSpec,
+        intensity: MotionIntensity,
+        initialVelocity: Double = 0,
+        reduceMotion: Bool = false
+    ) -> Animation {
+        if reduceMotion {
+            return .easeOut(duration: 0.18)
+        }
+        let scaled = spec.scaled(for: intensity)
+        return Animation.elastic(scaled, initialVelocity: initialVelocity)
     }
 
     public static let elasticArchOpen: Animation = animation(.elasticArchOpen)

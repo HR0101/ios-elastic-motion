@@ -1,3 +1,7 @@
+// @elastic-layer: Layer 2 (Feedback Component)
+// @platforms: iOS 17.0 - 27.x, macOS 14.0 - 27.x
+// @keywords: toast, banner, pill, notification, status
+
 import SwiftUI
 
 public struct ElasticToastPill: View {

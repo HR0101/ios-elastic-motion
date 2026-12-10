@@ -1,0 +1,77 @@
+# ElasticMotion (ios-elastic-motion)
+
+> Tactile, physics-driven elastic and liquid motion library for iOS 17+ and macOS 14+ (Swift 6.0+, SwiftUI, Metal, CoreHaptics / AppKit Haptics).
+
+## Quick Navigation for AI Agents
+- Machine-readable API catalog: `skills/ios-elastic-motion/manifest.json`
+- Coding agent instructions & guardrails: `AGENTS.md`
+- Detailed SwiftUI skill & recipes: `skills/ios-elastic-motion/SKILL.md`
+- Physics & motion spec: `skills/ios-elastic-motion/references/motion-spec.md`
+- Pattern recipes & file map: `skills/ios-elastic-motion/references/swiftui-patterns.md`
+- Source code metadata search: `grep -rn "@keywords:" Sources/`
+
+## Platform Support Matrix
+- **iOS / iPadOS 17.0 - 27.x**: Full support (SwiftUI, UIKit IME token tracking, CoreHaptics continuous & transient feedback, Metal GPU shaders when `.metallib` is compiled via Xcode 26/27, resizable iPhone / iPhone Duo ready with zero `UIScreen.main`).
+- **macOS 14.0 - 27.x**: Full support (SwiftUI, AppKit `NSTextView` IME token tracking, `NSHapticFeedbackManager` fallback, `.elasticHoverPull()` pointer magnet, pointer-interactive OS 26+/27+ Liquid Glass, Metal GPU shaders).
+- **iOS 18.0+ / macOS 15.0+**: `ElasticMeshBackgroundView` uses native `MeshGradient` (falls back to `LinearGradient` + `RadialGradient` on iOS 17 / macOS 14, Reduce Motion, or inactive windows).
+- **iOS 26.0 - 27.x / macOS 26.0 - 27.x**: `LiquidCancelHeaderView` uses native `GlassEffectContainer` / `.glassEffect(.regular.interactive(), ...)` with `@Environment(\.appearsActive)` inactive-window dimming (falls back to `Canvas` metaball on OS 17-25 / macOS 14-25).
+- **Xcode 26 / Xcode 27 & Swift 6.0+**: Strict Concurrency compliant and ready for Xcode 27 Agent Skills workflows.
+
+## Use-Case to API Routing Table
+
+### Layer 1: Drop-In View Modifiers & Transitions (Start Here)
+| UI Surface / Intent | API | File Path | iOS / macOS | 1-Line Snippet |
+| :--- | :--- | :--- | :--- | :--- |
+| Standard tactile button | `.buttonStyle(.elastic)` | `Sources/ElasticMotion/Modifiers/ElasticModifiers.swift` | iOS 17-27, macOS 14-27 | `Button("Save") {}.buttonStyle(.elastic)` |
+| Pill button style | `.buttonStyle(.elasticPill)` | `Sources/ElasticMotion/Components/ElasticPillButtonStyle.swift` | iOS 17-27, macOS 14-27 | `Button("Go") {}.buttonStyle(.elasticPill)` |
+| Tap/press scale on any view | `.elasticPress()` | `Sources/ElasticMotion/Modifiers/ElasticModifiers.swift` | iOS 17-27, macOS 14-27 | `card.elasticPress()` |
+| Staggered list/card entrance | `.jellyAppear(index:)` | `Sources/ElasticMotion/Modifiers/ElasticModifiers.swift` | iOS 17-27, macOS 14-27 | `row.jellyAppear(index: i)` |
+| Rubber-band drag on any view | `.rubberDrag()` | `Sources/ElasticMotion/Modifiers/ElasticModifiers.swift` | iOS 17-27, macOS 14-27 | `badge.rubberDrag(limit: 48)` |
+| Velocity squash & stretch | `.elasticSquashStretch(velocity:)` | `Sources/ElasticMotion/Modifiers/ElasticModifiers.swift` | iOS 17-27, macOS 14-27 | `view.elasticSquashStretch(velocity: v)` |
+| macOS/iPadOS pointer hover magnet | `.elasticHoverPull()` | `Sources/ElasticMotion/Modifiers/ElasticModifiers.swift` | iOS 17-27, macOS 14-27 | `card.elasticHoverPull(maxOffset: 6)` |
+| Asymmetric spring animation | `Animation.elastic(_:intensity:initialVelocity:)` | `Sources/ElasticMotion/Animation/AsymmetricElasticAnimation.swift` | iOS 17-27, macOS 14-27 | `.animation(.elastic(.snappyElastic), value: x)` |
+| Pop / Slide transitions | `.transition(.elasticPop)` / `.elasticSlide(edge:)` | `Sources/ElasticMotion/Modifiers/ElasticTransitions.swift` | iOS 17-27, macOS 14-27 | `chip.transition(.elasticPop)` |
+| Form validation error shake | `.elasticErrorShake(trigger:)` | `Sources/ElasticMotion/Components/ElasticErrorShake.swift` | iOS 17-27, macOS 14-27 | `field.elasticErrorShake(trigger: errCount)` |
+| Global motion intensity | `.elasticIntensity(_:)` | `Sources/ElasticMotion/Accessibility/MotionFeedbackPolicy.swift` | iOS 17-27, macOS 14-27 | `rootView.elasticIntensity(.standard)` |
+| OS 27 inactive-window shader/dimming sync | `.elasticWindowActiveAware()` | `Sources/ElasticMotion/Accessibility/MotionFeedbackPolicy.swift` | iOS 18-27, macOS 14-27 (iOS 17 fallback) | `rootView.elasticWindowActiveAware()` |
+| Reduce Motion highlight fallback | `.elasticAccessibleHighlight(trigger:)` | `Sources/ElasticMotion/Accessibility/MotionFeedbackPolicy.swift` | iOS 17-27, macOS 14-27 | `view.elasticAccessibleHighlight(trigger: id)` |
+| Theme injection | `.elasticMotionTheme(_:)` | `Sources/ElasticMotion/Theme/ElasticMotionTheme.swift` | iOS 17-27, macOS 14-27 | `rootView.elasticMotionTheme(.system)` |
+
+### Layer 1: GPU Metal Shaders & MeshGradient
+| Effect | API | File Path | Fallback |
+| :--- | :--- | :--- | :--- |
+| Tap ripple distortion | `.elasticJellyRipple(origin:triggerDate:)` | `Sources/ElasticMotion/Shaders/ElasticShaderModifiers.swift` | No-op if Reduce Motion / no `.metallib` |
+| Liquid metaball refraction | `.liquidMetaballRefraction(...)` | `Sources/ElasticMotion/Shaders/ElasticShaderModifiers.swift` | No-op if Reduce Motion / no `.metallib` |
+| Flight glow & shockwave | `.elasticFlightGlow(...)` | `Sources/ElasticMotion/Shaders/ElasticShaderModifiers.swift` | No-op if Reduce Motion / no `.metallib` |
+| Scroll/drag velocity warp | `.viscousVelocityWarp(velocityY:)` | `Sources/ElasticMotion/Shaders/ElasticShaderModifiers.swift` | No-op if Reduce Motion / no `.metallib` |
+| Elastic MeshGradient backdrop | `ElasticMeshBackgroundView(dragOffset:)` | `Sources/ElasticMotion/Shaders/ElasticShaderModifiers.swift` | Linear + Radial gradient on iOS 17 / macOS 14 |
+| Metal shader source | `ElasticShaders.metal` | `Sources/ElasticMotion/Shaders/ElasticShaders.metal` | Guarded by `ElasticShaders.isAvailable` |
+
+### Layer 2: Ready-Made Commercial Components
+| UI Pattern | Component | File Path | iOS / macOS |
+| :--- | :--- | :--- | :--- |
+| Async loading -> success/failure button | `ElasticAsyncButton` | `Sources/ElasticMotion/Components/ElasticAsyncButton.swift` | iOS 17+, macOS 14+ |
+| Rolling counter / currency KPI | `ElasticRollingNumber` | `Sources/ElasticMotion/Components/ElasticRollingNumber.swift` | iOS 17+, macOS 14+ |
+| Viscous swipe-to-delete/archive row | `ElasticSwipeActionRow` | `Sources/ElasticMotion/Components/ElasticSwipeActionRow.swift` | iOS 17+, macOS 14+ |
+| Magnetic detent slider | `ElasticDetentSlider` | `Sources/ElasticMotion/Components/ElasticDetentSlider.swift` | iOS 17+, macOS 14+ |
+| Hero card-to-detail overlay | `ElasticHeroOverlay` | `Sources/ElasticMotion/Components/ElasticHeroTransition.swift` | iOS 17+, macOS 14+ |
+| Scrubbable segmented control | `ElasticSegmentedBar` | `Sources/ElasticMotion/Components/ElasticSegmentedBar.swift` | iOS 17+, macOS 14+ |
+| Rubber-band draggable card | `ElasticRubberCard` | `Sources/ElasticMotion/Components/ElasticRubberCard.swift` | iOS 17+, macOS 14+ |
+| Sparkle burst toggle | `ElasticBurstToggle` | `Sources/ElasticMotion/Components/ElasticBurstToggle.swift` | iOS 17+, macOS 14+ |
+| Floating jelly toast pill | `ElasticToastPill` | `Sources/ElasticMotion/Components/ElasticToastPill.swift` | iOS 17+, macOS 14+ |
+| Arch-deforming modal sheet | `ElasticArchSheetContainer` / `ElasticArchSheetShape` | `Sources/ElasticMotion/Sheets/ElasticArchSheet.swift` | iOS 17+, macOS 14+ |
+| Liquid Glass / Metaball header | `LiquidCancelHeaderView` | `Sources/ElasticMotion/Detection/LiquidCancelHeader.swift` | iOS 17+, macOS 14+ (Glass on 26+) |
+| IME-safe token tracking editor | `TokenTrackingTextView` | `Sources/ElasticMotion/Detection/TokenTrackingTextView.swift` | iOS 17+ (UIKit) & macOS 14+ (AppKit) |
+| Ballistic token flight overlay | `DetectionFlightLayer` | `Sources/ElasticMotion/Detection/DetectionFlightLayer.swift` | iOS 17+, macOS 14+ |
+
+### Layer 0: UI-Independent Core Physics (`ElasticMotionCore`)
+| Primitive | File Path | Purpose |
+| :--- | :--- | :--- |
+| `MotionIntensity` | `Sources/ElasticMotionCore/MotionIntensity.swift` | `.subtle`, `.standard`, `.expressive` scaling multipliers |
+| `ElasticSpringSpec` | `Sources/ElasticMotionCore/ElasticSpringSpec.swift` | Presets (`.snappyElastic`, `.viscousRubber`, `.underdampedPop`, etc.) + `scaled(for:)` |
+| `ElasticMath` | `Sources/ElasticMotionCore/ElasticMath.swift` | `rubberBand`, `squashStretch`, `normalizedTension`, `sanitizedRect`, `sanitizedPoint` |
+| `ElasticVelocityFilter` | `Sources/ElasticMotionCore/ElasticVelocityFilter.swift` | EMA velocity low-pass filter |
+| `ElasticParticleSolver` | `Sources/ElasticMotionCore/ElasticParticleSolver.swift` | Fixed 1/120s semi-implicit Euler 2D particle integrator |
+| `ContinuousSpringState` | `Sources/ElasticMotionCore/ContinuousSpringState.swift` | Continuous 1D spring integrator |
+| `TextTokenDetector` / `DetectionStateMachine` | `Sources/ElasticMotionCore/TextTokenDetector.swift`, `DetectionStateMachine.swift` | IME/UTF-16-safe date/time token detection and flight phase state machine |
+| `ElasticHapticEngine` | `Sources/ElasticMotion/Haptics/ElasticHapticEngine.swift` | CoreHaptics (iOS) + `NSHapticFeedbackManager` (macOS) + Simulator no-op |

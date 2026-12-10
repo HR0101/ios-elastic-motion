@@ -26,7 +26,10 @@ let package = Package(
         .target(
             name: "ElasticMotion",
             dependencies: ["ElasticMotionCore"],
-            path: "Sources/ElasticMotion"
+            path: "Sources/ElasticMotion",
+            resources: [
+                .process("Shaders/ElasticShaders.metal")
+            ]
         ),
         .testTarget(
             name: "ElasticMotionTests",

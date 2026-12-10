@@ -1,3 +1,8 @@
+// @elastic-layer: Layer 2 (Liquid Header Component)
+// @platforms: iOS 17.0 - 27.x, macOS 14.0 - 27.x (OS 26+/27+ Liquid Glass with Canvas metaball fallback)
+// @keywords: liquidCancel, metaball, header, glass, tear, discard, draft, appearsActive
+
+import ElasticMotionCore
 import SwiftUI
 
 /// Localized and customizable labels for ``LiquidCancelHeaderView`` and its variants.
@@ -108,6 +113,9 @@ public struct LiquidGlassCancelHeader: View {
     @Environment(\.elasticMotionTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.elasticMotionIntensity) private var intensity
+    @Environment(\.elasticHapticsEnabled) private var hapticsEnabled
+    @Environment(\.appearsActive) private var appearsActive
 
     @Namespace private var glassNamespace
     @State private var showActionLabels: Bool = false
@@ -150,6 +158,9 @@ public struct LiquidGlassCancelHeader: View {
             Spacer(minLength: 0)
         }
         .frame(minHeight: 44)
+        .opacity(appearsActive ? 1.0 : 0.62)
+        .saturation(appearsActive ? 1.0 : 0.72)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: appearsActive)
         .onAppear {
             showActionLabels = isExpanded
         }
@@ -262,7 +273,14 @@ public struct LiquidGlassCancelHeader: View {
     private func toggleExpanded() {
         let next = !isExpanded
         let spec: ElasticSpringSpec = next ? .liquidOpen : .liquidClose
-        withAnimation(ElasticMotion.animation(spec, reduceMotion: reduceMotion)) {
+        if hapticsEnabled {
+            if next {
+                ElasticHapticEngine.shared.playMetaballSplit()
+            } else {
+                ElasticHapticEngine.shared.playMetaballMerge()
+            }
+        }
+        withAnimation(ElasticMotion.animation(spec, intensity: intensity, reduceMotion: reduceMotion)) {
             isExpanded = next
         }
     }
@@ -358,8 +376,12 @@ public struct LiquidMetaballCancelHeader: View {
     @Environment(\.elasticMotionTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.elasticMotionIntensity) private var intensity
+    @Environment(\.elasticHapticsEnabled) private var hapticsEnabled
 
     @State private var metaballProgress: CGFloat = 0
+    @State private var tearStretch: CGFloat = 0
+    @State private var isTearing: Bool = false
     @State private var showLabel1: Bool = false
     @State private var showLabel2: Bool = false
     @State private var sequenceTask: Task<Void, Never>?
@@ -456,12 +478,50 @@ public struct LiquidMetaballCancelHeader: View {
                         )
                 } else {
                     LiquidMetaballBackdrop(
-                        progress: metaballProgress,
+                        progress: max(metaballProgress, tearStretch),
                         fillColor: theme.glassFill,
                         bleed: 32
                     )
                 }
             }
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 10)
+                    .onChanged { value in
+                        guard !reduceMotion else { return }
+                        let horizontal = value.translation.width
+                        guard abs(horizontal) > abs(value.translation.height) else { return }
+                        isTearing = true
+                        if !isExpanded, horizontal > 0 {
+                            let tension = ElasticMath.normalizedTension(horizontal, limit: 72)
+                            tearStretch = tension * 0.65
+                            if hapticsEnabled {
+                                ElasticHapticEngine.shared.updateRubberTension(tension)
+                            }
+                        } else if isExpanded, horizontal < 0 {
+                            let tension = ElasticMath.normalizedTension(-horizontal, limit: 72)
+                            tearStretch = max(0, 1 - tension * 0.65)
+                            if hapticsEnabled {
+                                ElasticHapticEngine.shared.updateRubberTension(tension)
+                            }
+                        }
+                    }
+                    .onEnded { value in
+                        guard isTearing else { return }
+                        isTearing = false
+                        ElasticHapticEngine.shared.stopRubberTension()
+                        let horizontal = value.translation.width
+                        if !isExpanded, horizontal > 52 {
+                            toggleExpanded()
+                        } else if isExpanded, horizontal < -52 {
+                            toggleExpanded()
+                        }
+                        withAnimation(
+                            ElasticMotion.animation(.liquidClose, intensity: intensity, reduceMotion: reduceMotion)
+                        ) {
+                            tearStretch = 0
+                        }
+                    }
+            )
             .accessibilityElement(children: .contain)
 
             if !isExpanded {
@@ -494,7 +554,14 @@ public struct LiquidMetaballCancelHeader: View {
     private func toggleExpanded() {
         let next = !isExpanded
         let spec: ElasticSpringSpec = next ? .liquidOpen : .liquidClose
-        withAnimation(ElasticMotion.animation(spec, reduceMotion: reduceMotion)) {
+        if hapticsEnabled {
+            if next {
+                ElasticHapticEngine.shared.playMetaballSplit()
+            } else {
+                ElasticHapticEngine.shared.playMetaballMerge()
+            }
+        }
+        withAnimation(ElasticMotion.animation(spec, intensity: intensity, reduceMotion: reduceMotion)) {
             isExpanded = next
         }
     }
@@ -504,7 +571,7 @@ public struct LiquidMetaballCancelHeader: View {
         sequenceTask = nil
 
         let motionSpec: ElasticSpringSpec = expanded ? .liquidOpen : .liquidClose
-        withAnimation(ElasticMotion.animation(motionSpec, reduceMotion: reduceMotion)) {
+        withAnimation(ElasticMotion.animation(motionSpec, intensity: intensity, reduceMotion: reduceMotion)) {
             metaballProgress = expanded ? 1 : 0
         }
 

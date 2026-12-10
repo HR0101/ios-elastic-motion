@@ -17,11 +17,18 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 REQUIRED_ROOT_FILES = (
     "LICENSE",
     "Package.swift",
+    "llms.txt",
+    "AGENTS.md",
+    "skills/ios-elastic-motion/manifest.json",
 )
 
 REQUIRED_PUBLIC_SYMBOLS = (
     "ElasticMotion",
     "ElasticMotionTheme",
+    "MotionIntensity",
+    "ElasticHapticEngine",
+    "ElasticShaders",
+    "ElasticMeshBackgroundView",
     "ElasticArchSheetShape",
     "LiquidCancelHeaderView",
     "ElasticSegmentedBar",
@@ -29,13 +36,22 @@ REQUIRED_PUBLIC_SYMBOLS = (
     "ElasticRubberCard",
     "ElasticBurstToggle",
     "ElasticToastPill",
+    "ElasticAsyncButton",
+    "ElasticRollingNumber",
+    "ElasticSwipeActionRow",
+    "ElasticDetentSlider",
+    "ElasticHeroOverlay",
 )
 
 FORBIDDEN_README_PATTERNS = (
-    (re.compile(r"\bXcode\s*27\b", re.IGNORECASE), "Xcode 27"),
-    (re.compile(r"\biOS\s*27\b", re.IGNORECASE), "iOS 27"),
-    (re.compile(r"\biPhone\s*18\b", re.IGNORECASE), "iPhone 18"),
+    (re.compile(r"\bXcode\s*29\b", re.IGNORECASE), "Xcode 29"),
+    (re.compile(r"\biOS\s*29\b", re.IGNORECASE), "iOS 29"),
+    (re.compile(r"\biPhone\s*20\b", re.IGNORECASE), "iPhone 20"),
 )
+
+UISCREEN_MAIN_PATTERN = re.compile(r"\bUIScreen\s*\.\s*main\b")
+ELASTIC_LAYER_HEADER_PATTERN = re.compile(r"@elastic-layer\s*:\s*\S+")
+SWIFT_COMMENT_PATTERN = re.compile(r"//[^\n]*|/\*[\s\S]*?\*/")
 
 MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 FENCED_CODE_BLOCK_RE = re.compile(r"```[\s\S]*?```", re.MULTILINE)
@@ -87,6 +103,7 @@ def collect_markdown_targets(repo_root: Path, errors: list[str]) -> list[Path]:
     targets: list[Path] = []
     required_docs = (
         "README.md",
+        "AGENTS.md",
         "skills/ios-elastic-motion/SKILL.md",
     )
     optional_docs = (
@@ -200,6 +217,80 @@ def check_public_symbols(repo_root: Path, errors: list[str]) -> None:
             )
 
 
+def check_manifest_json(repo_root: Path, errors: list[str]) -> None:
+    import json
+
+    manifest_path = repo_root / "skills/ios-elastic-motion/manifest.json"
+    if not manifest_path.is_file():
+        return
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        errors.append(f"[manifest] Invalid JSON in manifest.json: {exc}")
+        return
+
+    apis = data.get("apis")
+    if not isinstance(apis, list) or not apis:
+        errors.append("[manifest] manifest.json must contain a non-empty 'apis' list")
+        return
+
+    for idx, entry in enumerate(apis):
+        rel_file = entry.get("file") if isinstance(entry, dict) else None
+        if not rel_file or not isinstance(rel_file, str):
+            errors.append(f"[manifest] Entry #{idx} is missing a valid 'file' path")
+            continue
+        if not (repo_root / rel_file).is_file():
+            errors.append(f"[manifest] Entry '{entry.get('name', idx)}' references missing file: {rel_file}")
+
+
+def _strip_swift_comments(source: str) -> str:
+    def _replace(match: re.Match[str]) -> str:
+        text = match.group(0)
+        return "\n" * text.count("\n")
+
+    return SWIFT_COMMENT_PATTERN.sub(_replace, source)
+
+
+def check_no_deprecated_uiscreen(repo_root: Path, errors: list[str]) -> None:
+    sources_dir = repo_root / "Sources" / "ElasticMotion"
+    if not sources_dir.is_dir():
+        return
+
+    for swift_file in sorted(sources_dir.rglob("*.swift")):
+        stripped_text = _strip_swift_comments(swift_file.read_text(encoding="utf-8"))
+        rel_path = swift_file.relative_to(repo_root).as_posix()
+        for line_no, line in enumerate(stripped_text.splitlines(), start=1):
+            if UISCREEN_MAIN_PATTERN.search(line):
+                errors.append(
+                    f"[deprecated-uiscreen] {rel_path}:{line_no}: UIScreen.main is forbidden for OS 27 multi-window and resizable iPhone compatibility."
+                )
+
+
+def check_metadata_headers(repo_root: Path, errors: list[str]) -> None:
+    import json
+
+    manifest_path = repo_root / "skills" / "ios-elastic-motion" / "manifest.json"
+    if not manifest_path.is_file():
+        return
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return
+
+    for entry in data.get("apis", []):
+        rel_file = entry.get("file") if isinstance(entry, dict) else None
+        if not rel_file or not isinstance(rel_file, str) or not rel_file.endswith(".swift"):
+            continue
+        target = repo_root / rel_file
+        if not target.is_file():
+            continue
+        header_text = "\n".join(target.read_text(encoding="utf-8").splitlines()[:25])
+        if not ELASTIC_LAYER_HEADER_PATTERN.search(header_text):
+            errors.append(
+                f"[metadata-header] {rel_file}: missing '@elastic-layer:' header required for manifest-registered Swift files."
+            )
+
+
 def main() -> int:
     errors: list[str] = []
 
@@ -208,6 +299,9 @@ def main() -> int:
     check_markdown_links(REPO_ROOT, errors)
     check_forbidden_readme_versions(REPO_ROOT, errors)
     check_public_symbols(REPO_ROOT, errors)
+    check_manifest_json(REPO_ROOT, errors)
+    check_no_deprecated_uiscreen(REPO_ROOT, errors)
+    check_metadata_headers(REPO_ROOT, errors)
 
     if errors:
         print("Docs drift and hygiene check failed:", file=sys.stderr)

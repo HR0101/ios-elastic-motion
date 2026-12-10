@@ -1,4 +1,22 @@
+// @elastic-layer: Layer 0 (Core)
+// @platforms: iOS 17+, macOS 14+
+// @keywords: math, rubberBand, bezier, squashStretch, tension, validation
+
 import CoreGraphics
+import Foundation
+
+/// Area-preserving squash-and-stretch deformation parameters derived from a velocity vector.
+public struct SquashStretchResult: Sendable, Equatable {
+    public let parallelScale: CGFloat
+    public let perpendicularScale: CGFloat
+    public let angleRadians: Double
+
+    public init(parallelScale: CGFloat, perpendicularScale: CGFloat, angleRadians: Double) {
+        self.parallelScale = parallelScale
+        self.perpendicularScale = perpendicularScale
+        self.angleRadians = angleRadians
+    }
+}
 
 /// Pure geometric and physics math helpers for elastic motion calculations.
 public enum ElasticMath: Sendable {
@@ -47,6 +65,52 @@ public enum ElasticMath: Sendable {
             return p0
         }
         return CGPoint(x: x, y: y)
+    }
+
+    /// Computes area-preserving (`parallelScale * perpendicularScale == 1`) squash-and-stretch
+    /// factors saturated via `tanh` for a given 2D velocity vector.
+    public static func squashStretch(
+        velocity: CGSize,
+        maxStretch: CGFloat = 0.22,
+        referenceSpeed: CGFloat = 1400
+    ) -> SquashStretchResult {
+        guard velocity.width.isFinite,
+              velocity.height.isFinite,
+              maxStretch.isFinite,
+              referenceSpeed.isFinite,
+              maxStretch > 0,
+              referenceSpeed > 0 else {
+            return SquashStretchResult(parallelScale: 1.0, perpendicularScale: 1.0, angleRadians: 0.0)
+        }
+
+        let speed = hypot(Double(velocity.width), Double(velocity.height))
+        guard speed.isFinite, speed > 1.0 else {
+            return SquashStretchResult(parallelScale: 1.0, perpendicularScale: 1.0, angleRadians: 0.0)
+        }
+
+        let clampedMaxStretch = min(Double(maxStretch), 0.8)
+        let ratio = tanh(speed / Double(referenceSpeed))
+        let parallel = 1.0 + clampedMaxStretch * ratio
+        let perpendicular = 1.0 / parallel
+        let angle = atan2(Double(velocity.height), Double(velocity.width))
+
+        return SquashStretchResult(
+            parallelScale: CGFloat(parallel),
+            perpendicularScale: CGFloat(perpendicular),
+            angleRadians: angle.isFinite ? angle : 0.0
+        )
+    }
+
+    /// Normalizes displacement magnitude against a reference limit into `0...1`.
+    public static func normalizedTension(_ value: CGFloat, limit: CGFloat) -> CGFloat {
+        guard value.isFinite, limit.isFinite, limit > 0 else {
+            return 0
+        }
+        let ratio = abs(value) / limit
+        guard ratio.isFinite else {
+            return 1
+        }
+        return min(max(ratio, 0), 1)
     }
 
     /// Validates that a rectangle is finite, non-null, non-infinite, non-empty, and has positive dimensions.

@@ -10,9 +10,11 @@ description: SwiftPM パッケージ ElasticMotion / ElasticMotionCore（iOS 17.
 
 ## Single Source of Truth
 
-実装の唯一の正本はリポジトリ直下の SwiftPM パッケージとする。ドキュメント側へ実装本体を複製せず、常に実コードを参照すること。
+実装の唯一の正本はリポジトリ直下の SwiftPM パッケージとする。ドキュメント側へ実装本体を複製せず、常に実コードおよび機械可読カタログを参照すること。
 
-- パッケージ定義: [`Package.swift`](../../Package.swift)（ターゲット: `ElasticMotionCore` / `ElasticMotion`、iOS 17.0+、Swift 6.0+）
+- パッケージ定義: [`Package.swift`](../../Package.swift)（ターゲット: `ElasticMotionCore` / `ElasticMotion`、iOS 17.0+ / macOS 14.0+、Swift 6.0+）
+- AI 向け構造化 API カタログ: [`manifest.json`](./manifest.json)
+- AI 向けルート索引・開発規約: [`llms.txt`](../../llms.txt) / [`AGENTS.md`](../../AGENTS.md)
 - 物理仕様・トークン表: [`references/motion-spec.md`](./references/motion-spec.md)
 - 利用レシピ・ソース参照表: [`references/swiftui-patterns.md`](./references/swiftui-patterns.md)
 
