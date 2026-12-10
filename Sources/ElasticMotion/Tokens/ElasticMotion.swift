@@ -48,6 +48,7 @@ public enum ElasticMotion: Sendable {
     public static let sparkleBurst: Animation = animation(.sparkleBurst)
     public static let toastOpen: Animation = animation(.toastOpen)
     public static let toastClose: Animation = animation(.toastClose)
+    public static let snappyElastic: Animation = animation(.snappyElastic)
 
     public static let microFade: Animation = .easeOut(duration: 0.16)
 }
