@@ -19,12 +19,16 @@ REQUIRED_ROOT_FILES = (
     "Package.swift",
     "llms.txt",
     "AGENTS.md",
+    "scripts/elastic-eject.py",
     "skills/ios-elastic-motion/manifest.json",
 )
 
 REQUIRED_PUBLIC_SYMBOLS = (
     "ElasticMotion",
     "ElasticMotionTheme",
+    "ElasticTheme",
+    "ElasticSurfaceStyle",
+    "ElasticSurface",
     "MotionIntensity",
     "ElasticHapticEngine",
     "ElasticShaders",
@@ -184,8 +188,12 @@ def check_forbidden_readme_versions(repo_root: Path, errors: list[str]) -> None:
 
 def check_public_symbols(repo_root: Path, errors: list[str]) -> None:
     source_dirs = (
-        repo_root / "Sources/ElasticMotion",
         repo_root / "Sources/ElasticMotionCore",
+        repo_root / "Sources/ElasticMotionFoundation",
+        repo_root / "Sources/ElasticUI",
+        repo_root / "Sources/ElasticMotionFX",
+        repo_root / "Sources/ElasticTextFlow",
+        repo_root / "Sources/ElasticMotion",
     )
     swift_files: list[Path] = []
     for src_dir in source_dirs:
@@ -252,7 +260,7 @@ def _strip_swift_comments(source: str) -> str:
 
 
 def check_no_deprecated_uiscreen(repo_root: Path, errors: list[str]) -> None:
-    sources_dir = repo_root / "Sources" / "ElasticMotion"
+    sources_dir = repo_root / "Sources"
     if not sources_dir.is_dir():
         return
 

@@ -10,7 +10,7 @@ English | [日本語](README.ja.md)
 - **AI Agent Index**: [`llms.txt`](llms.txt) | [`AGENTS.md`](AGENTS.md) | [`manifest.json`](skills/ios-elastic-motion/manifest.json)
 - **License**: MIT ([LICENSE](LICENSE))
 
-`ElasticMotion` is a production-ready SwiftUI motion library for **both iOS and macOS** engineered around a 3-layer composable API: UI-independent physics primitives (`ElasticMotionCore`), 1-line drop-in modifiers / Metal shaders / haptics (`Layer 1`), and ready-made commercial components (`Layer 2`) including IME/UTF-16-safe real-time text token tracking on both `UITextView` (iOS) and `NSTextView` (macOS).
+`ElasticMotion` is a modular **Tactile Physics Engine + opt-in SwiftUI UIKit** for **iOS / iPadOS 17.0 - 27.x and macOS 14.0 - 27.x**. Adopt only the layer you need: pure Swift physics (`ElasticMotionCore`), a zero-Metal / zero-theme-lock-in 5-pillar motion engine (`ElasticMotionFoundation`), an opt-in 7-axis design-token UIKit (`ElasticUI`, also ejectable via `scripts/elastic-eject.py`), optional Metal distortions (`ElasticMotionFX`), and the optional semantic text-flight plugin (`ElasticTextFlow`) — or import the all-in-one `ElasticMotion` umbrella.
 
 ## Demo
 
@@ -93,20 +93,41 @@ struct QuickStartView: View {
 | 8 | `ElasticToastPill` | SwiftUI | Floating status toast pill with spring-driven presentation, swipe dismissal, and status tinting. |
 | 9 | Realtime Token Detection Pipeline | Core + UIKit/SwiftUI | IME-aware, UTF-16-safe real-time text scanning (`ElasticMotionCore`) paired with live visual feedback. |
 
-## Architecture & Repository Layout
+## Modular Architecture & Progressive Adoption
+
+| Product | Role | Dependencies | Hybrid Eject |
+| :--- | :--- | :--- | :--- |
+| `ElasticMotionCore` | Layer 0 pure Swift physics & math kernel | None | SwiftPM |
+| `ElasticMotionFoundation` | Layer 1 5-pillar SwiftUI modifiers, `.elasticMotionPolicy(...)`, 4-vocabulary haptics | Core | SwiftPM |
+| `ElasticUI` | Layer 2 opt-in UIKit (7-axis `ElasticTheme`, `ElasticSurfaceStyle`, components) | Core + Foundation | SwiftPM or `elastic-eject.py` |
+| `ElasticMotionFX` | Optional Metal GPU distortion shaders & `ElasticMeshBackgroundView` | Core + Foundation + UI | SwiftPM or `elastic-eject.py` |
+| `ElasticTextFlow` | Optional IME-safe token tracking, Bezier flight & Liquid Glass header | Core + Foundation + UI | SwiftPM or `elastic-eject.py` |
+| `ElasticMotion` | Umbrella re-export of all 5 modules (100% backward compatible) | All | SwiftPM |
+
+```bash
+# Inspect or copy an ElasticUI / ElasticTextFlow component directly into your app
+python3 scripts/elastic-eject.py list --module ElasticUI
+python3 scripts/elastic-eject.py add ElasticDetentSlider --dest Sources/Components
+```
 
 ```text
 .
-├── Package.swift                 # SwiftPM manifest (ElasticMotionCore, ElasticMotion)
+├── Package.swift                 # Modular SwiftPM manifest (6 library products, 2 test targets)
 ├── Sources/
-│   ├── ElasticMotionCore/        # UI-independent physics specs, math, state machines, IME/UTF-16 token detection
-│   └── ElasticMotion/            # 9 SwiftUI/UIKit motion patterns + ElasticMotionTheme
+│   ├── ElasticMotionCore/        # Pure Swift physics, spring specs, math, RTL sign
+│   ├── ElasticMotionFoundation/  # 5-pillar modifiers, unified policy, 4-vocabulary haptics
+│   ├── ElasticUI/                # 7-axis ElasticTheme, Style protocols, ejectable components
+│   ├── ElasticMotionFX/          # Optional Metal shaders & MeshGradient
+│   ├── ElasticTextFlow/          # Optional token detection, Bezier flight & Liquid Glass header
+│   └── ElasticMotion/            # Umbrella re-export module
 ├── Tests/
-│   └── ElasticMotionTests/       # Swift Testing unit tests for Core logic
+│   ├── ElasticMotionTests/       # Pure Core physics unit tests
+│   └── ElasticTextFlowTests/     # Token detection & state machine unit tests
+├── scripts/
+│   ├── check-docs-drift.py       # Docs, symbol, UIScreen.main & manifest drift checker
+│   └── elastic-eject.py          # Hybrid distribution source-eject CLI
 ├── ElasticMotionShowcase/        # Demo application importing ElasticMotion + UI tests
-├── skills/
-│   └── ios-elastic-motion/       # AI agent skill definition and usage guidelines
-├── docs/assets/                  # Demo media assets
+├── skills/ios-elastic-motion/    # AI agent skill & v2.0 manifest (modules, intents, constraints)
 └── LICENSE                       # MIT License
 ```
 
@@ -114,6 +135,8 @@ struct QuickStartView: View {
 
 - **Reduce Motion (`accessibilityReduceMotion`)**: Replaces high-amplitude spring overshoot, ballistic arcs, and metaball warping with crisp opacity cross-fades and linear settle transitions.
 - **Reduce Transparency (`accessibilityReduceTransparency`)**: Disables translucent glass blending in favor of high-contrast opaque surfaces using semantic system backgrounds.
+- **RTL & Keyboard Navigation Parity**: Full right-to-left layout mirroring (`layoutDirection` + `ElasticMath.layoutDirectionSign`) and macOS/iPadOS keyboard navigation (`.focusable()`, `.onKeyPress`, `.keyboardShortcut(.cancelAction)`, `.isModal`, `.accessibilityAction(.escape)`) across interactive controls and sheets.
+- **App Store Privacy Manifest**: `ElasticMotionFoundation` bundles `PrivacyInfo.xcprivacy` declaring `NSPrivacyAccessedAPICategorySystemBootTime` (`35F9.1`) for CoreHaptics timing.
 - **Composition-Aware Scanning**: Real-time token detection in `Sources/ElasticMotionCore/` defers detection while `markedTextRange != nil` (such as Japanese Kana-Kanji or Chinese Pinyin input).
 - **UTF-16 Range Alignment**: Boundary calculations bridge Swift `String.Index` and UIKit/NSRange UTF-16 offsets cleanly, preventing out-of-bounds crashes with multibyte characters, surrogate pairs, and composed character sequences.
 

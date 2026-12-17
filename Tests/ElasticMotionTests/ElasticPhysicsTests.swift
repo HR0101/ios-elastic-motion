@@ -188,4 +188,165 @@ struct ElasticPhysicsTests {
         let validPoint = CGPoint(x: 196.5, y: 426.0)
         #expect(ElasticMath.sanitizedPoint(validPoint) == validPoint)
     }
+
+    @Test("layoutDirectionSign inverts horizontal gestures cleanly for RTL")
+    func layoutDirectionSignInvertsHorizontalGestures() {
+        let ltrSign = ElasticMath.layoutDirectionSign(isRightToLeft: false)
+        let rtlSign = ElasticMath.layoutDirectionSign(isRightToLeft: true)
+
+        #expect(ltrSign == 1.0)
+        #expect(rtlSign == -1.0)
+
+        let positiveDrag: CGFloat = 48.0
+        let negativeDrag: CGFloat = -32.0
+
+        #expect(positiveDrag * ltrSign == 48.0)
+        #expect(positiveDrag * rtlSign == -48.0)
+        #expect(negativeDrag * ltrSign == -32.0)
+        #expect(negativeDrag * rtlSign == 32.0)
+    }
+
+    @Test("snappedDetent selects closest detent and rejects invalid inputs")
+    func snappedDetentSelectsClosestAndHandlesInvalidInputs() {
+        let detents: [Double] = [0.0, 0.25, 0.5, 1.0]
+
+        #expect(ElasticMath.snappedDetent(for: 0.25, detents: detents, radius: 0.1) == 0.25)
+        #expect(ElasticMath.snappedDetent(for: 0.4, detents: detents, radius: 0.2) == 0.5)
+        #expect(ElasticMath.snappedDetent(for: 0.3, detents: detents, radius: 0.25) == 0.25)
+        #expect(ElasticMath.snappedDetent(for: 0.75, detents: detents, radius: 0.1) == nil)
+
+        #expect(ElasticMath.snappedDetent(for: .nan, detents: detents, radius: 0.2) == nil)
+        #expect(ElasticMath.snappedDetent(for: .infinity, detents: detents, radius: 0.2) == nil)
+        #expect(ElasticMath.snappedDetent(for: -.infinity, detents: detents, radius: 0.2) == nil)
+        #expect(ElasticMath.snappedDetent(for: 0.25, detents: detents, radius: 0.0) == nil)
+        #expect(ElasticMath.snappedDetent(for: 0.25, detents: detents, radius: -0.1) == nil)
+        #expect(ElasticMath.snappedDetent(for: 0.25, detents: detents, radius: .nan) == nil)
+        #expect(ElasticMath.snappedDetent(for: 0.25, detents: detents, radius: .infinity) == nil)
+        #expect(ElasticMath.snappedDetent(for: 0.25, detents: [], radius: 0.2) == nil)
+        #expect(ElasticMath.snappedDetent(for: 0.25, detents: [.nan, .infinity, -.infinity], radius: 0.5) == nil)
+    }
+
+    @Test("rubberBand satisfies odd symmetry, strict monotonicity, and asymptotic bound")
+    func rubberBandSymmetryAndStrictMonotonicity() {
+        let limit: CGFloat = 120.0
+        let positiveSamples: [CGFloat] = [0.0, 1.0, 12.5, 50.0, 150.0, 600.0, 5_000.0, 1_000_000.0]
+
+        for x in positiveSamples {
+            let pos = ElasticMath.rubberBand(x, limit: limit)
+            let neg = ElasticMath.rubberBand(-x, limit: limit)
+
+            #expect(pos.isFinite)
+            #expect(neg.isFinite)
+            #expect(abs(pos + neg) < 1e-9)
+            #expect(abs(pos) < limit)
+            #expect(abs(neg) < limit)
+        }
+
+        for index in 0..<(positiveSamples.count - 1) {
+            let lower = ElasticMath.rubberBand(positiveSamples[index], limit: limit)
+            let upper = ElasticMath.rubberBand(positiveSamples[index + 1], limit: limit)
+            #expect(lower < upper)
+        }
+    }
+
+    @Test("quadBezierPoint hits exact endpoints, midpoint, and safely falls back on non-finite inputs")
+    func quadBezierEndpointsAndInvalidFallback() {
+        let p0 = CGPoint(x: 10.0, y: 20.0)
+        let control = CGPoint(x: 50.0, y: 120.0)
+        let p1 = CGPoint(x: 110.0, y: 40.0)
+
+        let start = ElasticMath.quadBezierPoint(t: 0.0, p0: p0, control: control, p1: p1)
+        let end = ElasticMath.quadBezierPoint(t: 1.0, p0: p0, control: control, p1: p1)
+        let mid = ElasticMath.quadBezierPoint(t: 0.5, p0: p0, control: control, p1: p1)
+
+        let expectedMid = CGPoint(
+            x: 0.25 * p0.x + 0.5 * control.x + 0.25 * p1.x,
+            y: 0.25 * p0.y + 0.5 * control.y + 0.25 * p1.y
+        )
+
+        #expect(abs(start.x - p0.x) < 1e-9)
+        #expect(abs(start.y - p0.y) < 1e-9)
+        #expect(abs(end.x - p1.x) < 1e-9)
+        #expect(abs(end.y - p1.y) < 1e-9)
+        #expect(abs(mid.x - expectedMid.x) < 1e-9)
+        #expect(abs(mid.y - expectedMid.y) < 1e-9)
+
+        let invalidResults: [CGPoint] = [
+            ElasticMath.quadBezierPoint(t: .nan, p0: p0, control: control, p1: p1),
+            ElasticMath.quadBezierPoint(t: .infinity, p0: p0, control: control, p1: p1),
+            ElasticMath.quadBezierPoint(t: -.infinity, p0: p0, control: control, p1: p1),
+            ElasticMath.quadBezierPoint(t: 0.5, p0: CGPoint(x: CGFloat.nan, y: 0), control: control, p1: p1),
+            ElasticMath.quadBezierPoint(t: 0.5, p0: p0, control: CGPoint(x: CGFloat.infinity, y: -CGFloat.infinity), p1: p1),
+            ElasticMath.quadBezierPoint(t: 0.5, p0: p0, control: control, p1: CGPoint(x: 0, y: CGFloat.nan))
+        ]
+
+        for point in invalidResults {
+            #expect(point.x.isFinite)
+            #expect(point.y.isFinite)
+        }
+    }
+
+    @Test("particleSolver converges deterministically from negative offsets and high velocity")
+    func particleSolverConvergesFromNegativeAndHighSpeedOffsets() {
+        let dt: TimeInterval = 1.0 / 120.0
+        let target = CGPoint.zero
+        let initialPosition = CGPoint(x: -320.0, y: -240.0)
+        let initialVelocity = CGVector(dx: -4_800.0, dy: 5_200.0)
+
+        func runSimulation() -> ElasticParticleState {
+            var solver = ElasticParticleSolver(stiffness: 260, damping: 24)
+            var state = ElasticParticleState(position: initialPosition, velocity: initialVelocity)
+            for _ in 0..<600 {
+                _ = solver.step(state: &state, target: target, deltaTime: dt)
+                #expect(state.position.x.isFinite)
+                #expect(state.position.y.isFinite)
+                #expect(state.velocity.dx.isFinite)
+                #expect(state.velocity.dy.isFinite)
+            }
+            return state
+        }
+
+        let firstRun = runSimulation()
+        let secondRun = runSimulation()
+
+        #expect(abs(firstRun.position.x - target.x) < 1.0)
+        #expect(abs(firstRun.position.y - target.y) < 1.0)
+        #expect(abs(firstRun.velocity.dx) < 1.0)
+        #expect(abs(firstRun.velocity.dy) < 1.0)
+        #expect(firstRun.position == secondRun.position)
+        #expect(firstRun.velocity == secondRun.velocity)
+    }
+
+    @Test("continuousSpringState handles mid-flight retargeting smoothly")
+    func continuousSpringStateHandlesMidFlightRetargeting() {
+        let dt: Double = 1.0 / 120.0
+        var spring = ContinuousSpringState(value: 0.0, velocity: 0.0, target: 1.0)
+
+        for _ in 0..<15 {
+            _ = spring.step(dt: dt, stiffness: 280, damping: 22)
+            #expect(spring.value.isFinite)
+            #expect(spring.velocity.isFinite)
+        }
+
+        let valueAtRetarget = spring.value
+        #expect(valueAtRetarget > 0.0)
+        #expect(valueAtRetarget < 1.0)
+
+        spring.target = -0.5
+
+        var previousValue = valueAtRetarget
+        for stepIndex in 0..<600 {
+            _ = spring.step(dt: dt, stiffness: 280, damping: 22)
+            #expect(spring.value.isFinite)
+            #expect(spring.velocity.isFinite)
+
+            if stepIndex == 0 {
+                #expect(abs(spring.value - previousValue) < 0.25)
+            }
+            previousValue = spring.value
+        }
+
+        #expect(abs(spring.value - (-0.5)) < 1e-3)
+        #expect(abs(spring.velocity) < 1e-2)
+    }
 }

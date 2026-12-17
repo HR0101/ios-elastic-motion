@@ -41,6 +41,12 @@ struct ElasticLabView: View {
     @State private var rollingAmount: Double = 12800
     @State private var asyncButtonState: ElasticAsyncState = .idle
     @State private var asyncDemoTask: Task<Void, Never>?
+    @State private var badgeCount: Int = 3
+    @State private var demoProgress: Double = 0.65
+    @State private var demoEmail: String = ""
+    @State private var demoEmailError: String?
+    @State private var demoEmailErrorTrigger: Int = 0
+    @State private var demoPasscode: String = ""
 
     // Existing Lab state
     @State private var liquidMode: LiquidRenderMode = .canvasMetaball
@@ -78,6 +84,7 @@ struct ElasticLabView: View {
                     beforeAfterComparisonSection
                     gpuShaderPlaygroundSection
                     practicalComponentsSection
+                    formAndIndicatorsSection
                     themePresetSection
                     liquidCancelSection
                     burstToggleSection
@@ -409,6 +416,122 @@ struct ElasticLabView: View {
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
+        }
+    }
+
+    private var formAndIndicatorsSection: some View {
+        labCard(
+            title: "Badges, Progress & Elastic Forms",
+            subtitle: "Spring-driven badges, completion-detent progress indicators, and shake-validated text fields."
+        ) {
+            VStack(alignment: .leading, spacing: 16) {
+                // ElasticBadge showcase
+                HStack(spacing: 8) {
+                    ElasticBadge(count: badgeCount)
+                    ElasticBadge("Live", systemImage: "bolt.fill", variant: .tinted)
+                    ElasticBadge("Swift 6", variant: .outlined)
+                    ElasticBadge(variant: .dot, tint: .green, accessibilityLabel: "Online")
+                    Spacer()
+                    Button("+1") {
+                        badgeCount += 1
+                    }
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(theme.softSurface))
+                    .buttonStyle(.elastic)
+
+                    Button("Reset") {
+                        badgeCount = 0
+                    }
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(theme.softSurface))
+                    .buttonStyle(.elastic)
+                }
+
+                // ElasticProgressRing & ElasticProgressBar showcase
+                HStack(spacing: 16) {
+                    ElasticProgressRing(progress: demoProgress, size: 60, label: "Sync Progress")
+                    VStack(alignment: .leading, spacing: 8) {
+                        ElasticProgressBar(progress: demoProgress, label: "Sync Progress")
+                        HStack(spacing: 8) {
+                            Button("+25%") {
+                                demoProgress = min(1.0, demoProgress + 0.25)
+                            }
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(theme.softSurface))
+                            .buttonStyle(.elastic)
+
+                            Button("Complete") {
+                                demoProgress = 1.0
+                            }
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .foregroundStyle(theme.onAccent)
+                            .background(Capsule().fill(theme.accent))
+                            .buttonStyle(.elastic)
+
+                            Button("0%") {
+                                demoProgress = 0.0
+                            }
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(theme.softSurface))
+                            .buttonStyle(.elastic)
+                        }
+                    }
+                }
+
+                // ElasticTextField showcase
+                VStack(alignment: .leading, spacing: 10) {
+                    ElasticTextField(
+                        "Email",
+                        text: $demoEmail,
+                        prompt: "name@example.com",
+                        systemImage: "envelope",
+                        errorMessage: demoEmailError,
+                        errorTrigger: demoEmailErrorTrigger,
+                        onSubmit: validateDemoEmail
+                    )
+
+                    ElasticTextField(
+                        "Passcode",
+                        text: $demoPasscode,
+                        prompt: "Enter passcode",
+                        systemImage: "lock",
+                        isSecure: true
+                    )
+
+                    Button {
+                        validateDemoEmail()
+                    } label: {
+                        Label("Validate Email Field", systemImage: "checkmark.shield")
+                            .font(.caption.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 9)
+                            .foregroundStyle(theme.onAccent)
+                            .background(Capsule().fill(theme.accent))
+                    }
+                    .buttonStyle(.elastic)
+                }
+            }
+        }
+    }
+
+    private func validateDemoEmail() {
+        let trimmed = demoEmail.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.contains("@") && trimmed.contains(".") {
+            demoEmailError = nil
+            onShowToast("Email validated", "checkmark.circle.fill")
+        } else {
+            demoEmailError = "Enter a valid email address."
+            demoEmailErrorTrigger += 1
         }
     }
 

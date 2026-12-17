@@ -1,7 +1,7 @@
 # SwiftUI Patterns & Integration Recipes
 
 このドキュメントは `import ElasticMotion` による利用レシピ、カスタマイズ指針、および実ソースコードへの参照マップを提供する。
-実装本体は [`Sources/ElasticMotion/`](../../../Sources/ElasticMotion/Tokens/ElasticMotion.swift) および [`Sources/ElasticMotionCore/`](../../../Sources/ElasticMotionCore/ElasticSpringSpec.swift) を唯一の正本（Single Source of Truth）とし、ここには実装の複製を置かない。
+実装本体は [`Sources/ElasticMotion/`](../../../Sources/ElasticMotionFoundation/Tokens/ElasticMotion.swift) および [`Sources/ElasticMotionCore/`](../../../Sources/ElasticMotionCore/ElasticSpringSpec.swift) を唯一の正本（Single Source of Truth）とし、ここには実装の複製を置かない。
 
 前提要件: iOS 17.0+ / Swift 6.0+ / 詳細な物理定数・アクセシビリティ規定は [`motion-spec.md`](./motion-spec.md) および [`SKILL.md`](../SKILL.md) を参照。
 
@@ -167,7 +167,7 @@ withAnimation(ElasticMotion.elasticTab) {
 - **テーマの差し替え**: 物理定数を複製せず `ElasticMotionTheme` を拡張して `.elasticMotionTheme(customTheme)` を注入する。ライト/ダークモードと Reduce Transparency 時のコントラスト比を必ず確認する。
 - **文言のローカライズ**: `LiquidCancelLabels` などのラベル構造体へアプリ側のローカライズ文字列を渡す。
 - **コアロジックの単体テスト**: UIKit/SwiftUI を起動せずに状態遷移・ラバーバンド計算・IME ガード付きトークン検出を検証する場合は、テストターゲットで `ElasticMotionCore` のみを `import` する。
-- **非推奨エイリアスからの移行**: 既存コードで旧シンボル名を使用している場合は [`DeprecatedAliases.swift`](../../../Sources/ElasticMotion/Compatibility/DeprecatedAliases.swift) のマッピングに従い段階的に新名称へ置換する。
+- **非推奨エイリアスからの移行**: 既存コードで旧シンボル名を使用している場合は [`DeprecatedAliases.swift`](../../../Sources/ElasticUI/Compatibility/DeprecatedAliases.swift) のマッピングに従い段階的に新名称へ置換する。
 
 ---
 
@@ -178,17 +178,17 @@ withAnimation(ElasticMotion.elasticTab) {
 | Package | `ElasticMotion`, `ElasticMotionCore` | [`Package.swift`](../../../Package.swift) |
 | Core / Physics | `ElasticSpringSpec`, `ElasticSpringPair` | [`ElasticSpringSpec.swift`](../../../Sources/ElasticMotionCore/ElasticSpringSpec.swift) |
 | Core / Math | `ElasticMath.rubberBand`, `quadBezierPoint`, `sanitizedRect`, `sanitizedPoint` | [`ElasticMath.swift`](../../../Sources/ElasticMotionCore/ElasticMath.swift) |
-| Core / State | `DetectionPhase`, `DetectionStateMachine` | [`DetectionPhase.swift`](../../../Sources/ElasticMotionCore/DetectionPhase.swift) |
-| Core / Detector | `TextTokenDetector`, `DetectedToken`（IME `isComposing` ガード） | [`TextTokenDetector.swift`](../../../Sources/ElasticMotionCore/TextTokenDetector.swift) |
-| Tokens | `ElasticMotion`（物理プリセットのみ） | [`ElasticMotion.swift`](../../../Sources/ElasticMotion/Tokens/ElasticMotion.swift) |
-| Theme | `ElasticMotionTheme`（`.system` / `.pastel`）, `.elasticMotionTheme(_:)` | [`ElasticMotionTheme.swift`](../../../Sources/ElasticMotion/Theme/ElasticMotionTheme.swift) |
-| Pattern 1 | `ElasticArchSheetShape`, `ElasticSheetOverlay`, `.elasticArchSheet` | [`ElasticArchSheet.swift`](../../../Sources/ElasticMotion/Sheets/ElasticArchSheet.swift) |
-| Pattern 2 | `TokenTrackingTextView` | [`TokenTrackingTextView.swift`](../../../Sources/ElasticMotion/Detection/TokenTrackingTextView.swift) |
-| Pattern 2 | `DetectionFlightLayer` | [`DetectionFlightLayer.swift`](../../../Sources/ElasticMotion/Detection/DetectionFlightLayer.swift) |
-| Pattern 3 | `LiquidCancelHeaderView`, `LiquidCancelLabels`（`bleed = 32pt`） | [`LiquidCancelHeader.swift`](../../../Sources/ElasticMotion/Detection/LiquidCancelHeader.swift) |
-| Pattern 4 | `ElasticPillButtonStyle` | [`ElasticPillButtonStyle.swift`](../../../Sources/ElasticMotion/Components/ElasticPillButtonStyle.swift) |
-| Pattern 5 | `ElasticSegmentedBar` | [`ElasticSegmentedBar.swift`](../../../Sources/ElasticMotion/Components/ElasticSegmentedBar.swift) |
-| Pattern 6 | `ElasticRubberCard` | [`ElasticRubberCard.swift`](../../../Sources/ElasticMotion/Components/ElasticRubberCard.swift) |
-| Pattern 7 | `ElasticBurstToggle` | [`ElasticBurstToggle.swift`](../../../Sources/ElasticMotion/Components/ElasticBurstToggle.swift) |
-| Pattern 8 | `ElasticToastPill` | [`ElasticToastPill.swift`](../../../Sources/ElasticMotion/Components/ElasticToastPill.swift) |
-| Compatibility | 非推奨エイリアス群 | [`DeprecatedAliases.swift`](../../../Sources/ElasticMotion/Compatibility/DeprecatedAliases.swift) |
+| Core / State | `DetectionPhase`, `DetectionStateMachine` | [`DetectionPhase.swift`](../../../Sources/ElasticTextFlow/Core/DetectionPhase.swift) |
+| Core / Detector | `TextTokenDetector`, `DetectedToken`（IME `isComposing` ガード） | [`TextTokenDetector.swift`](../../../Sources/ElasticTextFlow/Core/TextTokenDetector.swift) |
+| Tokens | `ElasticMotion`（物理プリセットのみ） | [`ElasticMotion.swift`](../../../Sources/ElasticMotionFoundation/Tokens/ElasticMotion.swift) |
+| Theme | `ElasticMotionTheme`（`.system` / `.pastel`）, `.elasticMotionTheme(_:)` | [`ElasticMotionTheme.swift`](../../../Sources/ElasticUI/Theme/ElasticMotionTheme.swift) |
+| Pattern 1 | `ElasticArchSheetShape`, `ElasticSheetOverlay`, `.elasticArchSheet` | [`ElasticArchSheet.swift`](../../../Sources/ElasticUI/Sheets/ElasticArchSheet.swift) |
+| Pattern 2 | `TokenTrackingTextView` | [`TokenTrackingTextView.swift`](../../../Sources/ElasticTextFlow/Views/TokenTrackingTextView.swift) |
+| Pattern 2 | `DetectionFlightLayer` | [`DetectionFlightLayer.swift`](../../../Sources/ElasticTextFlow/Views/DetectionFlightLayer.swift) |
+| Pattern 3 | `LiquidCancelHeaderView`, `LiquidCancelLabels`（`bleed = 32pt`） | [`LiquidCancelHeader.swift`](../../../Sources/ElasticTextFlow/Views/LiquidCancelHeader.swift) |
+| Pattern 4 | `ElasticPillButtonStyle` | [`ElasticPillButtonStyle.swift`](../../../Sources/ElasticUI/Styles/ElasticPillButtonStyle.swift) |
+| Pattern 5 | `ElasticSegmentedBar` | [`ElasticSegmentedBar.swift`](../../../Sources/ElasticUI/Components/ElasticSegmentedBar.swift) |
+| Pattern 6 | `ElasticRubberCard` | [`ElasticRubberCard.swift`](../../../Sources/ElasticUI/Components/ElasticRubberCard.swift) |
+| Pattern 7 | `ElasticBurstToggle` | [`ElasticBurstToggle.swift`](../../../Sources/ElasticUI/Components/ElasticBurstToggle.swift) |
+| Pattern 8 | `ElasticToastPill` | [`ElasticToastPill.swift`](../../../Sources/ElasticUI/Components/ElasticToastPill.swift) |
+| Compatibility | 非推奨エイリアス群 | [`DeprecatedAliases.swift`](../../../Sources/ElasticUI/Compatibility/DeprecatedAliases.swift) |

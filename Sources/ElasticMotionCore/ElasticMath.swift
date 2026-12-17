@@ -140,4 +140,36 @@ public enum ElasticMath: Sendable {
     public static func sanitizedPoint(_ point: CGPoint) -> CGPoint? {
         isValidPoint(point) ? point : nil
     }
+
+    /// Returns `+1.0` for left-to-right layouts and `-1.0` for right-to-left layouts
+    /// so horizontal drag gestures invert naturally under RTL locales.
+    public static func layoutDirectionSign(isRightToLeft: Bool) -> CGFloat {
+        isRightToLeft ? -1.0 : 1.0
+    }
+
+    /// Returns the nearest detent within `radius` of `value`, or `nil` if none qualifies.
+    /// Handles non-finite inputs safely by returning `nil`.
+    public static func snappedDetent(
+        for value: Double,
+        detents: [Double],
+        radius: Double
+    ) -> Double? {
+        guard value.isFinite, radius.isFinite, radius > 0 else {
+            return nil
+        }
+
+        var closestDetent: Double?
+        var smallestDistance = Double.infinity
+
+        for detent in detents {
+            guard detent.isFinite else { continue }
+            let distance = abs(detent - value)
+            if distance <= radius && distance < smallestDistance {
+                smallestDistance = distance
+                closestDetent = detent
+            }
+        }
+
+        return closestDetent
+    }
 }
