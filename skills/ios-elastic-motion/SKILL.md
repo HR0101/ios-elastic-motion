@@ -27,12 +27,12 @@ description: SwiftPM パッケージ ElasticMotion / ElasticMotionCore（iOS 17.
    - 物理計算・状態機械・トークン検出のみを単体テストや非 UI レイヤーで使う場合は、UIKit/SwiftUI 非依存の `ElasticMotionCore` のみをリンクする。
 2. **既存アプリへのネイティブ統合（フォールバック）**
    - 依存追加が制限された環境や、既存デザインシステムへ一部アルゴリズムだけを組み込む場合は、[`references/swiftui-patterns.md`](./references/swiftui-patterns.md) のソース参照表から該当ファイルのみを確認し、以下のガードレールを満たした状態で統合する。
-   - 旧シンボル名からの移行期は [`DeprecatedAliases.swift`](../../Sources/ElasticMotion/Compatibility/DeprecatedAliases.swift) を確認し、新規実装では非推奨エイリアスを使用しない。
+   - 旧シンボル名からの移行期は [`DeprecatedAliases.swift`](../../Sources/ElasticUI/Compatibility/DeprecatedAliases.swift) を確認し、新規実装では非推奨エイリアスを使用しない。
 
 ### Step 2: 物理トークンとテーマの選定
 
-- 物理挙動は [`ElasticMotion.swift`](../../Sources/ElasticMotion/Tokens/ElasticMotion.swift) と [`ElasticSpringSpec.swift`](../../Sources/ElasticMotionCore/ElasticSpringSpec.swift) のプリセットから選ぶ。
-- 配色・サーフェス・ボーダー・影は [`ElasticMotionTheme.swift`](../../Sources/ElasticMotion/Theme/ElasticMotionTheme.swift) で管理し、ルートまたは機能スコープに `.elasticMotionTheme(_:)` を適用する。
+- 物理挙動は [`ElasticMotion.swift`](../../Sources/ElasticMotionFoundation/Tokens/ElasticMotion.swift) と [`ElasticSpringSpec.swift`](../../Sources/ElasticMotionCore/ElasticSpringSpec.swift) のプリセットから選ぶ。
+- 配色・サーフェス・ボーダー・影は [`ElasticMotionTheme.swift`](../../Sources/ElasticUI/Theme/ElasticMotionTheme.swift) で管理し、ルートまたは機能スコープに `.elasticMotionTheme(_:)` を適用する。
   - 標準アプリ・OS 準拠 UI: `.system`（デフォルト）
   - 柔らかなリファレンス配色: `.pastel`
   - ブランド固有 UI: `ElasticMotionTheme` をカスタム生成して注入
@@ -40,7 +40,7 @@ description: SwiftPM パッケージ ElasticMotion / ElasticMotionCore（iOS 17.
 ### Step 3: コンポーネントおよびパターンの組み立て
 
 - 9 つの標準パターン（Arch Sheet / Token Flight / Liquid Cancel Header / Pill Button / Segmented Bar / Rubber Card / Burst Toggle / Toast Pill / Core Math & Detection）は [`references/swiftui-patterns.md`](./references/swiftui-patterns.md) のレシピに従って組み合わせる。
-- コンポーネント内の文言（キャンセル操作など）はハードコードせず、[`LiquidCancelHeader.swift`](../../Sources/ElasticMotion/Detection/LiquidCancelHeader.swift) の `LiquidCancelLabels` 経由でローカライズ文字列を注入する。
+- コンポーネント内の文言（キャンセル操作など）はハードコードせず、[`LiquidCancelHeader.swift`](../../Sources/ElasticTextFlow/Views/LiquidCancelHeader.swift) の `LiquidCancelLabels` 経由でローカライズ文字列を注入する。
 
 ### Step 4: ガードレール検証
 
@@ -50,18 +50,18 @@ description: SwiftPM パッケージ ElasticMotion / ElasticMotionCore（iOS 17.
 
 ### 1. 物理定数（`ElasticMotion`）と色テーマ（`ElasticMotionTheme`）の厳格な分離
 
-- [`ElasticMotion.swift`](../../Sources/ElasticMotion/Tokens/ElasticMotion.swift) にはスプリング・タイミングなどの物理定数のみを定義し、色・グラデーション・シャドウ値を混在させない。
+- [`ElasticMotion.swift`](../../Sources/ElasticMotionFoundation/Tokens/ElasticMotion.swift) にはスプリング・タイミングなどの物理定数のみを定義し、色・グラデーション・シャドウ値を混在させない。
 - コンポーネントは `@Environment(\.elasticMotionTheme)` からセマンティックトークンを取得する。特定テーマ（特に `.pastel`）のカラーリテラルを View 実装へ直接書かない。
 
 ### 2. IME 変換ガード・UTF-16/絵文字安全境界・座標サニタイズ
 
-- テキスト入力連動のトークン検出（[`TextTokenDetector.swift`](../../Sources/ElasticMotionCore/TextTokenDetector.swift) / [`TokenTrackingTextView.swift`](../../Sources/ElasticMotion/Detection/TokenTrackingTextView.swift)）では、IME 変換中（`markedTextRange != nil` / `isComposing == true`）の間は確定検出・フライト発火を必ず抑止する。
+- テキスト入力連動のトークン検出（[`TextTokenDetector.swift`](../../Sources/ElasticTextFlow/Core/TextTokenDetector.swift) / [`TokenTrackingTextView.swift`](../../Sources/ElasticTextFlow/Views/TokenTrackingTextView.swift)）では、IME 変換中（`markedTextRange != nil` / `isComposing == true`）の間は確定検出・フライト発火を必ず抑止する。
 - `UITextView` の UTF-16 ベース範囲と Swift `String.Index` の変換では、サロゲートペアや絵文字（拡張書記素クラスタ）の境界を分断しない安全な範囲変換を行う。
-- フライト演出（[`DetectionFlightLayer.swift`](../../Sources/ElasticMotion/Detection/DetectionFlightLayer.swift)）の始点・終点座標は [`ElasticMath.swift`](../../Sources/ElasticMotionCore/ElasticMath.swift) の `sanitizedRect` / `sanitizedPoint` を必ず通し、`CGRect.null`・無限大・`NaN` を排除する。さらに終点アンカー未計測状態（`targetPoint == .zero`）ではアニメーションを起動せず安全にスキップする。
+- フライト演出（[`DetectionFlightLayer.swift`](../../Sources/ElasticTextFlow/Views/DetectionFlightLayer.swift)）の始点・終点座標は [`ElasticMath.swift`](../../Sources/ElasticMotionCore/ElasticMath.swift) の `sanitizedRect` / `sanitizedPoint` を必ず通し、`CGRect.null`・無限大・`NaN` を排除する。さらに終点アンカー未計測状態（`targetPoint == .zero`）ではアニメーションを起動せず安全にスキップする。
 
 ### 3. `LiquidMetaballCancelHeader` の Canvas ブリードパディングによるクリップ防止
 
-- [`LiquidCancelHeader.swift`](../../Sources/ElasticMotion/Detection/LiquidCancelHeader.swift) のメタボール描画では、スプリングのオーバーシュートおよびガウスぼかし・アルファ閾値フィルタが `Canvas` 境界で切断されないよう、`bleed = 32pt` の余白を確保し、描画コンテキストに `translateBy(x: bleed, y: bleed)` を適用する。
+- [`LiquidCancelHeader.swift`](../../Sources/ElasticTextFlow/Views/LiquidCancelHeader.swift) のメタボール描画では、スプリングのオーバーシュートおよびガウスぼかし・アルファ閾値フィルタが `Canvas` 境界で切断されないよう、`bleed = 32pt` の余白を確保し、描画コンテキストに `translateBy(x: bleed, y: bleed)` を適用する。
 - レイアウト外寸を崩さないよう `.padding(-bleed)` で視覚余白のみを外側へ逃がし、`clipped()` を安易に親へ付与してオーバーシュートを切らない。
 
 ### 4. `accessibilityReduceMotion` と `accessibilityReduceTransparency` の全 9 パターン統一対応

@@ -1,7 +1,7 @@
 # Motion Specification & Token Architecture
 
 このドキュメントは `ElasticMotion` / `ElasticMotionCore` の物理トークン設計、ジオメトリ・状態機械仕様、テーマ分離構造、およびアクセシビリティフォールバック規定を定義する。
-数値リテラルの最終的な正本は [`ElasticMotion.swift`](../../../Sources/ElasticMotion/Tokens/ElasticMotion.swift) および [`ElasticSpringSpec.swift`](../../../Sources/ElasticMotionCore/ElasticSpringSpec.swift) とし、変更時はコードと本仕様を同時に更新する。
+数値リテラルの最終的な正本は [`ElasticMotion.swift`](../../../Sources/ElasticMotionFoundation/Tokens/ElasticMotion.swift) および [`ElasticSpringSpec.swift`](../../../Sources/ElasticMotionCore/ElasticSpringSpec.swift) とし、変更時はコードと本仕様を同時に更新する。
 
 関連ドキュメント: [`SKILL.md`](../SKILL.md) / [`swiftui-patterns.md`](./swiftui-patterns.md)
 
@@ -26,7 +26,7 @@
 
 ## 2. スプリング・物理トークン表
 
-正本: [`ElasticSpringSpec.swift`](../../../Sources/ElasticMotionCore/ElasticSpringSpec.swift) / [`ElasticMotion.swift`](../../../Sources/ElasticMotion/Tokens/ElasticMotion.swift)
+正本: [`ElasticSpringSpec.swift`](../../../Sources/ElasticMotionCore/ElasticSpringSpec.swift) / [`ElasticMotion.swift`](../../../Sources/ElasticMotionFoundation/Tokens/ElasticMotion.swift)
 
 | トークン名 | `response` | `dampingFraction` | 主な適用先 |
 | --- | --- | --- | --- |
@@ -50,7 +50,7 @@
 
 ## 3. ジオメトリ・数値計算・安全ガード仕様
 
-正本: [`ElasticMath.swift`](../../../Sources/ElasticMotionCore/ElasticMath.swift) / [`LiquidCancelHeader.swift`](../../../Sources/ElasticMotion/Detection/LiquidCancelHeader.swift)
+正本: [`ElasticMath.swift`](../../../Sources/ElasticMotionCore/ElasticMath.swift) / [`LiquidCancelHeader.swift`](../../../Sources/ElasticTextFlow/Views/LiquidCancelHeader.swift)
 
 | 項目 | 定義・制約 | 目的 |
 | --- | --- | --- |
@@ -64,7 +64,7 @@
 
 ## 4. トークン検出と状態機械仕様
 
-正本: [`DetectionPhase.swift`](../../../Sources/ElasticMotionCore/DetectionPhase.swift) / [`TextTokenDetector.swift`](../../../Sources/ElasticMotionCore/TextTokenDetector.swift) / [`TokenTrackingTextView.swift`](../../../Sources/ElasticMotion/Detection/TokenTrackingTextView.swift)
+正本: [`DetectionPhase.swift`](../../../Sources/ElasticTextFlow/Core/DetectionPhase.swift) / [`TextTokenDetector.swift`](../../../Sources/ElasticTextFlow/Core/TextTokenDetector.swift) / [`TokenTrackingTextView.swift`](../../../Sources/ElasticTextFlow/Views/TokenTrackingTextView.swift)
 
 1. **状態遷移（`DetectionPhase` / `DetectionStateMachine`）**
    - `idle` -> `drawingUnderline` -> `condensingOrb` -> `flyingOrb` -> `pillActive` の順に決定論的遷移を行い、`reset()` で任意フェーズから安全に `.idle` へ復帰する。
